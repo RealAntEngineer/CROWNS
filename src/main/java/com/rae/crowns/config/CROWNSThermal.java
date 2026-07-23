@@ -6,6 +6,8 @@ import org.lwjgl.system.NonnullDefault;
 
 @NonnullDefault
 public class CROWNSThermal extends ConfigBase {
+    public final ConfigBool legacyExplicitSolver = b( false, "legacyExplicitSolver", Comments.legacyExplicitSolver);
+
     public final ConfigBase.ConfigGroup conductionValues        = group(0, "conductionValues", Comments.conductionValues);
     public final ConfigFloat            heatExchangerExternal   = f(50000, 0, 100000, "heatExchangerExternal", Comments.heatExchangerExternal);
     public final ConfigFloat            heatExchangerInternal   = f(500000, 0, "heatExchangerInternal", Comments.heatExchangerInternal);
@@ -21,6 +23,7 @@ public class CROWNSThermal extends ConfigBase {
     }
 
     private static class Comments {
+        static String legacyExplicitSolver    = "Switch the solver backend to an old version of the solver, explicit so high conduction value can break it but could be faster";
         static String conductionValues        = "Configure the conduction coefficient";
         static String heatExchangerExternal   = "conduction coefficient between the heat exchanger and the exterior";
         static String heatExchangerInternal   = "conduction coefficient between the heat exchanger and the water flowing through it";

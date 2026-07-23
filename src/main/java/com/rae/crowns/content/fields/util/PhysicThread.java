@@ -1,5 +1,7 @@
 package com.rae.crowns.content.fields.util;
 
+import com.rae.crowns.config.CROWNSConfigs;
+import com.rae.crowns.content.fields.temperature.OldTemperatureTicker;
 import com.rae.crowns.content.fields.temperature.TemperatureSolver;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -135,8 +137,11 @@ public class PhysicThread extends Thread {
                 }
             }
         }
-
-        tempSolver.tick(toTick, data);
+        if (CROWNSConfigs.SERVER.thermal.legacyExplicitSolver.get()) {
+            OldTemperatureTicker.tick(toTick, data);
+        } else {
+            tempSolver.tick(toTick, data);
+        }
         //RANSTicker.tick(toTick, data);
 
         if (tickCounter % 20 == 0) {

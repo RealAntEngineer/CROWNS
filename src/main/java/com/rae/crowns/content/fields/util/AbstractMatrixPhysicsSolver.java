@@ -43,7 +43,7 @@ import java.util.List;
 @NonnullDefault
 public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysicsSolver.PhysicsMatrix> {
 
-    protected static final byte[][]  NEIGHBOR_OFFSETS = {
+    public static final byte[][]  NEIGHBOR_OFFSETS = {
             {1, 0, 0}, {-1, 0, 0},
             {0, 1, 0}, {0, -1, 0},
             {0, 0, 1}, {0, 0, -1}
@@ -505,7 +505,7 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
     // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
-
+    //TODO work on cache locality
     protected static short index3DTo1D(int x, int y, int z) {
         return (short) ((y << 8) | (z << 4) | x);
     }

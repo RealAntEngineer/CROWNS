@@ -1,0 +1,188 @@
+\section{Minerals, Metals and Ingredients}
+
+The mod introduces a small set of materials chosen to cover the essential steps of a
+nuclear fuel cycle without attempting to reproduce the full periodic table.
+
+Uranium is the primary fissile resource.
+It is collected as an ore found underground
+and as a byproduct of washing quartz.
+Raw uranium is first converted into uranium
+hexafluoride by mixing it with glowstone dust, then processed a second time to separate
+depleted uranium from enriched uranium.
+This enrichment step is currently handled in a
+generic mixer but would benefit from a dedicated centrifuge block, both for realism and
+to give the separation process a more distinct identity in the production chain.
+
+Plutonium is produced inside the reactor through neutron capture in depleted uranium.
+It serves as fuel for RTGs and as the fissile core of nuclear devices, with a potential
+secondary use as blaze burner fuel under consideration.
+
+Titanium provides structural and shielding materials used in instruments and radiation
+barriers.
+Boron is consumed by control rods.
+Cobalt-64 acts as a portable neutron
+source, useful for starting or probing a reactor.
+
+Because the number of distinct in-game items is finite, most fission products cannot
+be given their own physical representation in the player's inventory.
+Any isotope that
+does not correspond to a named item in the registry is aggregated into radioactive waste,
+a catch-all material that still carries heat and radiation properties and must be managed
+accordingly.
+The underlying simulation tracks the full reaction chain regardless; the
+simplification is purely at the item level.
+
+\section{Turbine}
+
+The current turbine block has two practical problems.
+Its mandatory casing is visually
+restrictive and limits creative freedom in plant layouts, while being functionally inert:
+it neither seals the flow path nor creates a pressure differential between stages.
+A
+first improvement would allow the casing requirement to be disabled, or alternatively
+to detect a player-built enclosure — a sealed volume defined by surrounding blocks —
+and treat that as the aerodynamic boundary, rewarding intentional construction without
+enforcing a specific aesthetic.
+
+Stage progression is another area for improvement.
+With a fixed maximum of 16 stages,
+each stage index can be stored directly in the block state and given a dedicated model,
+providing clear visual feedback on how far the working fluid has expanded through the
+machine.
+A stator block would complement this by allowing the player to alternate rotor
+and stator rows, closer to real turbine design.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{images/turbine/stator_rotor}
+    \caption{Stator and rotor arrangement.}
+    \label{fig:turbine-stator-rotor}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{images/turbine/stages}
+    \caption{General idea of stage progression.}
+    \label{fig:turbine-stages}
+\end{figure}
+
+\subsection{Reactor Control Rods}
+
+Currently, reactor rods are made with gold blocks with either mechanical piston or pulleys.
+Its problematic because it's hard to detect moving contraption inside the raycasting (or a diffusion algorithme if we use an approximation in the future),
+it would be nicer for the player and cleaner for the devs to use dedicated control rods blocks, it would require making an abstraction for rods.
+Here is how it would work :
+a rod can go through blocks that are "hollow", (either air or a block that can receive a control rod) based on the surfaced block we can scale the moderation, absorption or anything that the rod is meant to impact.
+The block will render the control rod with a block entity allowing for smooth transition bwn position.
+That way we can graphite tipped graphite rods.
+
+Another proposed idea would be the sliding door fuel assembly, it's something that kinda exist in aerospace but with rotating drums.
+It has to be said that it's less realistic and the proposing was controversial.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{images//reactor/rotating_rods}
+    \caption{Rotating "control rods"}
+    \label{fig:rotating_rods}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{images//reactor/sliding_door}
+    \caption{Sliding door proposed version}
+    \label{fig:sliding_door}
+\end{figure}
+
+\subsection{Reactor Damage}
+
+The current failure model transitions the reactor directly from a fully operational state
+to an explosion or meltdown with no intermediate warning, giving the player no opportunity
+to intervene.
+A progressive damage system would make accidents feel more grounded and
+actionable.
+Damage would accumulate over time under abnormal operating conditions —
+analogous to the durability model used by anvils — and manifest through observable
+symptoms before any catastrophic event: gas leaks, unusual sounds, rising readings on
+the monitoring panel.
+This graduated escalation gives the player a window to perform an
+emergency shutdown, repair damaged components\ldots Accumulated damage state would also be
+exposed through the reactor monitor, allowing attentive players to catch degradation
+early.
+
+\section{QoL and Explanations}
+
+\subsection{Reactor Design}
+
+Designing a working reactor layout requires understanding neutron geometry, moderation,
+and criticality — none of which are easy to reason about inside the game.
+A dedicated
+design tool, either an external web application in the spirit of the Big Reactors
+simulator (\href{https://br.sidoh.org}{br.sidoh.org}) or a simulator integrated directly
+into the mod's interface, would allow players to iterate on layouts before committing
+materials.
+An integrated solution has the advantage of access to the exact cross-section
+tables and geometry rules used by the simulation, giving accurate predictions rather than
+approximations.
+
+\subsection{Physics Primer}
+
+The frequency of basic questions about cycle layout — such as where to place the
+compressor relative to the turbine — indicates that the thermodynamic principles
+underlying the mod are not self-evident.
+Ponder scenes explaining how a Rankine or
+Brayton cycle works, what entropy and enthalpy represent in practical terms, and why
+stage order matters would significantly lower the barrier to entry without simplifying
+the underlying simulation.
+
+\section{Monitoring}
+
+\subsection{Reactor Monitoring}
+
+A reactor information panel should allow the player to select any fuel rod and read its
+current isotopic composition, burnup state, and local neutron flux.
+Derived quantities
+such as the doubling time, the prompt-to-delayed neutron ratio, and the effective
+multiplication factor $k_{\text{eff}}$ would give experienced players a meaningful
+stability margin to work with.
+Control rod insertion depth should also be readable from
+the same interface.
+On the instrumentation side, a neutron detector block would allow
+in-world flux mapping without opening any GUI.
+
+\subsection{Cycle Monitoring}
+
+Cycle efficiency is difficult to assess without a thermodynamic state diagram.
+Displaying the operating point of each major component — boiler, turbine, condenser,
+pump — on a Mollier ($H$--$S$) diagram in real time would let players immediately see
+where irreversibilities occur and how far the cycle deviates from the ideal isentropic
+case.
+
+\subsection{Temperature and Flow Visualisation}
+
+The current temperature overlay displays values as text labels, which becomes unreadable
+at any useful scale.
+Replacing it with a colour map — a continuous thermal palette
+applied directly to block faces or as a screen overlay — would make hot spots and thermal
+gradients immediately legible.
+Fluid velocity deserves a similar treatment: a vector
+field overlay is straightforward to implement and conveys direction, while streamlines
+would give a cleaner picture of large-scale circulation patterns at the cost of
+additional computation.
+
+\section{Harmful Effects}
+
+\subsection{Temperature}
+
+Extreme temperatures reuse Minecraft's existing burning and freezing mechanics together
+with their standard countermeasures, keeping the system familiar to players and avoiding
+redundant implementation work.
+
+\subsection{Radiation}
+
+Radiation exposure causes acute radiation syndrome.
+The current implementation on the
+\texttt{1.20.1-dev} branch applies a constant nausea effect and periodic health loss
+scaled to the received dose.
+The CROWNS addon addresses a similar problem and should be
+reviewed before further development to avoid duplicating solutions and to assess whether
+integration or interoperability is feasible.
