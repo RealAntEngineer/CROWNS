@@ -2,12 +2,15 @@ package com.rae.crowns.init.misc;
 
 import com.rae.crowns.content.nuclear.Nucleus;
 import net.createmod.catnip.data.Couple;
+import org.lwjgl.system.NonnullDefault;
 
 import java.util.List;
 import java.util.Map;
 
 import static java.util.Map.entry;
 
+//TODO could be nice to directly read this from a yaml or a json file
+@NonnullDefault
 public class NucleusInit {
 
     static long Day = 24000L;
@@ -73,8 +76,11 @@ public class NucleusInit {
             0.23f * 20f // ~454 ticks
     );
 
-// ... repeat for DN3–DN6 with their half-lives
 
+    static {
+        Th231 = new Nucleus((short) 231, (short) 90);
+        Th234 = new Nucleus((short) 234, (short) 90);
+    }
     // U-235 with prompt + delayed neutrons
     public static Nucleus U235 = new Nucleus(235, 92,
             Couple.create(1f, 583f),
@@ -94,7 +100,7 @@ public class NucleusInit {
                             entry(DN6, 0.000273f)  // DN6
                     ),
                     2.39f, // prompt neutrons only
-                    19.54f*1e12f
+                    19.54f * 1e12f
             ),
             () -> new Nucleus.NuclearEquation(Map.of(Th231, 1f), 0f, 0f),
             1000f * Day
@@ -175,5 +181,51 @@ public class NucleusInit {
 
     public static Nucleus Ba146 = new Nucleus(146, 56, () -> Nucleus.NuclearEquation.EMPTY, 2.16f * 20);
 
+    public static Nucleus Mo106 = new Nucleus(106, 42, () -> Nucleus.NuclearEquation.EMPTY, 8.73f * 20);
 
+    public static Nucleus Cf252 = new Nucleus(252, 98,
+            () -> new Nucleus.NuclearEquation(
+                Map.ofEntries(
+                        entry(Ba146, 0.06f),
+                        entry(Mo106, 0.07f)
+                ),
+                3.7f,
+                18.72f * 1e12f
+            ),
+            2f * Day
+    );
+
+    static {
+        Ba141 = new Nucleus(141, 56, () -> Nucleus.NuclearEquation.EMPTY, 1207f);
+    }
+
+    //TODO just add a getter to VALUES
+    /*public static final List<Nucleus> allNuclei = List.of(
+            Sr90,
+            Zr92,
+            Xe135,
+            Cs137,
+            Nd144,
+            Sm149,
+            DN1,
+            DN2,
+            DN3,
+            DN4,
+            DN5,
+            DN6,
+            U235,
+            Pu239,
+            U236,
+            U238,
+            Am241Be,
+            Np237,
+            Be9,
+            Cf252,
+            Ba146,
+            Mo106,
+            Ba141,
+            Kr92,
+            U239,
+            Np239
+    ); // I don't like this, but it works for now*/
 }

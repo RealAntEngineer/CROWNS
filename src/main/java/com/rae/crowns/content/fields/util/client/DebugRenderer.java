@@ -15,8 +15,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -109,17 +112,15 @@ public class DebugRenderer {
         BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
         Vec3                     labelPos;
 
-        int qx = QuartPos.fromBlock(playerPos.getX());
-        int qy = QuartPos.fromBlock(playerPos.getY());
-        int qz = QuartPos.fromBlock(playerPos.getZ());
-
         // Get the biome directly from the noise source
-        Holder<Biome> biome = level.getBiomeManager()
-                .getNoiseBiomeAtQuart(qx, qy, qz);
-        MultiBufferSource.BufferSource buffer =
-                mc.renderBuffers().bufferSource();
-        float defaultTemp = CROWNS.BIOME_TEMPERATURES.getValue(biome.value(), 300f);
-        float width = font.width(formatTemp(defaultTemp)) / 2f;
+        Holder<Biome> biome = level.getBiome(playerPos);
+
+
+        MultiBufferSource.BufferSource buffer = mc.renderBuffers().bufferSource();
+        Biome biomeValue = level.registryAccess().registry(Registries.BIOME).orElseThrow().get(biome.getKey());
+        assert biomeValue != null;
+        float defaultTemp = CROWNS.BIOME_TEMPERATURES.getValue(biomeValue, 300f);
+        float width       = font.width(formatTemp(defaultTemp)) / 2f;
 
         for (int x = -RADIUS; x <= RADIUS; x++) {
             for (int y = -RADIUS; y <= RADIUS; y++) {

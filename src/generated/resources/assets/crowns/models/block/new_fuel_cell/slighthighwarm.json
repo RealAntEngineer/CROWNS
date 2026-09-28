@@ -1,0 +1,232 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#top",
+          "uv": [
+            8.0,
+            8.888889,
+            10.666667,
+            10.666667
+          ]
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#side",
+          "uv": [
+            5.3333335,
+            8.888889,
+            8.0,
+            10.666667
+          ]
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#side",
+          "uv": [
+            5.3333335,
+            8.888889,
+            8.0,
+            10.666667
+          ]
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#side",
+          "uv": [
+            5.3333335,
+            8.888889,
+            8.0,
+            10.666667
+          ]
+        },
+        "up": {
+          "cullface": "up",
+          "texture": "#top",
+          "uv": [
+            8.0,
+            8.888889,
+            10.666667,
+            10.666667
+          ]
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#side",
+          "uv": [
+            5.3333335,
+            8.888889,
+            8.0,
+            10.666667
+          ]
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#top",
+          "uv": [
+            8.0,
+            8.888889,
+            10.666667,
+            10.666667
+          ]
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#side",
+          "uv": [
+            5.3333335,
+            8.888889,
+            8.0,
+            10.666667
+          ]
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#side",
+          "uv": [
+            5.3333335,
+            8.888889,
+            8.0,
+            10.666667
+          ]
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#side",
+          "uv": [
+            5.3333335,
+            8.888889,
+            8.0,
+            10.666667
+          ]
+        },
+        "up": {
+          "cullface": "up",
+          "texture": "#top",
+          "uv": [
+            8.0,
+            8.888889,
+            10.666667,
+            10.666667
+          ]
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#side",
+          "uv": [
+            5.3333335,
+            8.888889,
+            8.0,
+            10.666667
+          ]
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#top",
+          "uv": [
+            8.0,
+            8.888889,
+            10.666667,
+            10.666667
+          ]
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#side",
+          "uv": [
+            5.3333335,
+            8.888889,
+            8.0,
+            10.666667
+          ]
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#side",
+          "uv": [
+            5.3333335,
+            8.888889,
+            8.0,
+            10.666667
+          ]
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#side",
+          "uv": [
+            5.3333335,
+            8.888889,
+            8.0,
+            10.666667
+          ]
+        },
+        "up": {
+          "cullface": "up",
+          "texture": "#top",
+          "uv": [
+            8.0,
+            8.888889,
+            10.666667,
+            10.666667
+          ]
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#side",
+          "uv": [
+            5.3333335,
+            8.888889,
+            8.0,
+            10.666667
+          ]
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "particle": "crowns:block/new_cell/atlas",
+    "side": "crowns:block/new_cell/atlas",
+    "top": "crowns:block/new_cell/atlas"
+  }
+}

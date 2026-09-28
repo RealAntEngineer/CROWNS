@@ -57,7 +57,9 @@ public class TagsInit extends AllTags {
         GOLD_BLOCK(CustomNameSpace.COMMUN, "storage_blocks/gold"),
         COAL_BLOCK(CustomNameSpace.COMMUN, "storage_blocks/coal"),
         REFACTORY_BLOCK(CustomNameSpace.MOD, "nuclear/refactory"),
-        UNDESTRUCTABLE(CustomNameSpace.MOD, "nuclear/undestructable");
+        UNDESTRUCTABLE(CustomNameSpace.MOD, "nuclear/undestructable"),
+        SHIELDING(CustomNameSpace.MOD, "nuclear/shielding"),
+        ABSORBER(CustomNameSpace.MOD, "nuclear/absorber");
 
         public final TagKey<Block> tag;
         public final boolean       alwaysDatagen;

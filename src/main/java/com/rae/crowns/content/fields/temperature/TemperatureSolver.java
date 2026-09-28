@@ -4,7 +4,7 @@ import com.rae.crowns.content.fields.util.AbstractDataLayer;
 import com.rae.crowns.content.fields.util.AbstractMatrixPhysicsSolver;
 import com.rae.crowns.content.fields.util.DataLayerType;
 import com.rae.crowns.content.fields.util.PhysicsWorldData;
-import com.rae.formicapi.foundation.math.operators.PaddedCSRMatrix;
+import com.rae.formicapi.foundation.math.operators.linear.PaddedCSRMatrix;
 import it.unimi.dsi.fastutil.longs.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -39,7 +39,7 @@ public final class TemperatureSolver extends AbstractMatrixPhysicsSolver<Tempera
 
     double EPSILON = 1e-1f;
     double gamma = (double) DT / CAPACITY;          // diffusion time-scale
-    double beta  = 1e5 * DT / CAPACITY;          // resilience time-scale
+    double beta  = 1e4 * DT / CAPACITY;          // resilience time-scale
 
     // -------------------------------------------------------------------------
     // Configuration
@@ -122,7 +122,7 @@ public final class TemperatureSolver extends AbstractMatrixPhysicsSolver<Tempera
                 if (Math.abs(matrix.T_next[idx] - matrix.T_current[idx]) > EPSILON) {
                     anyChanged = true;
 
-                    if (IS_BOUNDARY[localIdx]) {
+                    if (IS_BOUNDARY[localIdx]) {//change this to the array located in OldTemperatureTicker
                         int x = localIdx & 15;
                         int z = (localIdx >> 4) & 15;
                         int y = (localIdx >> 8) & 15;

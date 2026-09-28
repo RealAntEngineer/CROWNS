@@ -21,7 +21,8 @@ public class ItemInit {
                     REGISTRATE.item("turbine_casing", Item::new)
                             .model((c, p) ->
                                     p.withExistingParent(c.getName(), p.modLoc("block/turbine_stage/casing")))
-                            .register();
+                            .register(),
+            DOSIMETER               = REGISTRATE.item("dosimeter", Item::new).register();
 
     public static void register() {
     }

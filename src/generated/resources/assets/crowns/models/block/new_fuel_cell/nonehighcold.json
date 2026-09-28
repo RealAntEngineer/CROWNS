@@ -1,0 +1,232 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#top",
+          "uv": [
+            2.6666667,
+            3.5555556,
+            5.3333335,
+            5.3333335
+          ]
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#side",
+          "uv": [
+            0.0,
+            3.5555556,
+            2.6666667,
+            5.3333335
+          ]
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#side",
+          "uv": [
+            0.0,
+            3.5555556,
+            2.6666667,
+            5.3333335
+          ]
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#side",
+          "uv": [
+            0.0,
+            3.5555556,
+            2.6666667,
+            5.3333335
+          ]
+        },
+        "up": {
+          "cullface": "up",
+          "texture": "#top",
+          "uv": [
+            2.6666667,
+            3.5555556,
+            5.3333335,
+            5.3333335
+          ]
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#side",
+          "uv": [
+            0.0,
+            3.5555556,
+            2.6666667,
+            5.3333335
+          ]
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#top",
+          "uv": [
+            2.6666667,
+            3.5555556,
+            5.3333335,
+            5.3333335
+          ]
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#side",
+          "uv": [
+            0.0,
+            3.5555556,
+            2.6666667,
+            5.3333335
+          ]
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#side",
+          "uv": [
+            0.0,
+            3.5555556,
+            2.6666667,
+            5.3333335
+          ]
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#side",
+          "uv": [
+            0.0,
+            3.5555556,
+            2.6666667,
+            5.3333335
+          ]
+        },
+        "up": {
+          "cullface": "up",
+          "texture": "#top",
+          "uv": [
+            2.6666667,
+            3.5555556,
+            5.3333335,
+            5.3333335
+          ]
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#side",
+          "uv": [
+            0.0,
+            3.5555556,
+            2.6666667,
+            5.3333335
+          ]
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#top",
+          "uv": [
+            2.6666667,
+            3.5555556,
+            5.3333335,
+            5.3333335
+          ]
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#side",
+          "uv": [
+            0.0,
+            3.5555556,
+            2.6666667,
+            5.3333335
+          ]
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#side",
+          "uv": [
+            0.0,
+            3.5555556,
+            2.6666667,
+            5.3333335
+          ]
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#side",
+          "uv": [
+            0.0,
+            3.5555556,
+            2.6666667,
+            5.3333335
+          ]
+        },
+        "up": {
+          "cullface": "up",
+          "texture": "#top",
+          "uv": [
+            2.6666667,
+            3.5555556,
+            5.3333335,
+            5.3333335
+          ]
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#side",
+          "uv": [
+            0.0,
+            3.5555556,
+            2.6666667,
+            5.3333335
+          ]
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "particle": "crowns:block/new_cell/atlas",
+    "side": "crowns:block/new_cell/atlas",
+    "top": "crowns:block/new_cell/atlas"
+  }
+}

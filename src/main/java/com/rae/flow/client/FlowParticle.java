@@ -55,6 +55,7 @@ public class FlowParticle extends SimpleAnimatedParticle {
             this.remove();
         }
     }
+
     public static class Factory implements ParticleProvider<FlowParticleData> {
         private final SpriteSet spriteSet;
 

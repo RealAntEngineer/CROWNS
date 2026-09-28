@@ -1,0 +1,9 @@
+{
+  "parent": "crowns:block/new_fuel_cell/base",
+  "textures": {
+    "top": "crowns:block/new_cell/slight_top",
+    "side": "crowns:block/new_cell/slight_side",
+    "top_overlay": "crowns:block/new_cell/slight_top_overlay",
+    "side_overlay": "crowns:block/new_cell/slight_side_overlay"
+  }
+}

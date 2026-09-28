@@ -1,5 +1,6 @@
 package com.rae.crowns.init.misc;
 
+import com.rae.crowns.content.nuclear.display.ReactorMonitorBE;
 import com.rae.crowns.content.nuclear.fuel_assembly.AssemblyBlockEntity;
 import com.rae.crowns.content.nuclear.rod.*;
 import com.rae.crowns.content.thermodynamics.compressor.CompressorBlockEntity;
@@ -73,6 +74,11 @@ public class BlockEntityInit {
                     "heat_exchanger", HeatExchangerBlockEntity::new)
             .renderer(() -> HeatExchangerRenderer::new)
             .validBlock(BlockInit.HEAT_EXCHANGER)
+            .register();
+
+    public static final BlockEntityEntry<ReactorMonitorBE> REACTOR_MONITOR = REGISTRATE.blockEntity(
+                    "reactor_monitor", ReactorMonitorBE::new)
+            .validBlock(BlockInit.REACTOR_MONITOR)
             .register();
 
     public static void register() {

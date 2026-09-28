@@ -9,7 +9,12 @@
   "block.crowns.turbine_stage": "Turbine Stage",
   "block.crowns.turbine_stage_structure": "Turbine Stage Structure",
   "block.crowns.compressor": "Compressor",
+
+  "block.crowns.depleted_uranium_block": "Depleted Uranium Block",
   "block.crowns.solid_corium": "Solid Corium Block",
+  "block.crowns.reactor_casing": "Reactor Casing",
+  "block.crowns.reactor_vessel": "Reactor Pressure Vessel",
+  "block.crowns.neutron_detector": "Neutron Detector",
 
   "item.crowns.uranium_ingot": "Natural Uranium Ingot",
   "item.crowns.natural_uranium_nugget": "Natural Uranium Nugget",
@@ -23,13 +28,16 @@
   "item.crowns.fuel_rod": "Fuel Rod",
 
   "item.crowns.raw_uranium": "Raw Uranium",
-
   "item.crowns.turbine_casing": "Turbine Casing",
+  "item.crowns.dosimeter": "Dosimeter",
 
   "fluid.crowns.corium": "Corium",
   "fluid.crowns.uranium_hexafluoride": "Uranium Hexafluoride",
 
   "itemGroup.crowns.nuclear": "CROWNS",
+
+  "effect.crowns.bone_marrow_suppression": "§4Bone Marrow Suppression",
+  "effect.crowns.radiodermatitis": "Damaged Skin",
 
   "crowns.steam_input.flow_goal" : "Flow goal",
   "crowns.steam_input.real_flow" : "Flow = %d/%d mB/tick",
@@ -81,10 +89,20 @@
 
   "crowns.subtitle.turbine_sound" : "Turbine Humming",
 
-  "nucleus.crowns.u235": "Uranium 235",
-  "nucleus.crowns.u238": "Uranium 238",
-  "nucleus.crowns.p239": "Plutonium 239",
+  "crowns.nucleus.2": "Helium-%d",
+  "crowns.nucleus.4": "Beryllium-%d",
+  "crowns.nucleus.38": "Strontium-%d",
+  "crowns.nucleus.54": "Xenon-%d",
+  "crowns.nucleus.55": "Cesium-%d",
 
+  "crowns.nucleus.90": "Thorium-%d",
+  "crowns.nucleus.92": "Uranium-%d",
+  "crowns.nucleus.93": "Neptunium-%d",
+  "crowns.nucleus.94": "Plutonium-%d",
+  "crowns.nucleus.95": "Americium-%d",
+  "crowns.nucleus.98": "Californium-%d",
+
+  "death.attack.crowns.radiation": "%s died from radiation poisoning",
   "death.attack.crowns.high_temperature": "%s got cooked to death",
   "death.attack.crowns.low_temperature": "%s got turned into an ice cube"
 }

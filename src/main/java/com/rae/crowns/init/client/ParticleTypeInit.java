@@ -1,11 +1,15 @@
 package com.rae.crowns.init.client;
 
 import com.rae.crowns.CROWNS;
+import com.rae.crowns.content.nuclear.particles.ShockwaveParticleData;
+import com.rae.crowns.content.nuclear.particles.SmokeParticleData;
 import com.rae.flow.client.FlowParticleData;
 import com.simibubi.create.foundation.particle.ICustomParticleData;
 import net.createmod.catnip.lang.Lang;
+import net.minecraft.client.particle.SimpleAnimatedParticle;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -17,7 +21,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.function.Supplier;
 
 public enum ParticleTypeInit {
-    FLOW_PARTICLE(FlowParticleData::new);
+    FLOW_PARTICLE(FlowParticleData::new),
+    SHOCKWAVE(ShockwaveParticleData::new),
+    NUKE_BLAST(SmokeParticleData::new);
 
     private final ParticleEntry<?> entry;
 

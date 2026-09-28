@@ -10,10 +10,12 @@ import net.minecraft.world.level.material.FluidState;
 
 public interface IHaveTemperature {
 
+    @Deprecated
     default void conductTemperature(BlockPos pos, Level level) {
         conductTemperature(pos, level, 1);
     }
 
+    @Deprecated
     default void conductTemperature(BlockPos pos, Level level, float dt) {
         for (Direction direction : Direction.stream().toList()) {
             BlockState  state = level.getBlockState(pos.relative(direction));
@@ -46,11 +48,40 @@ public interface IHaveTemperature {
         }
     }
 
-    float getThermalConductivity();
+    default float getPower() {
+        return 0;
+    }
 
+    /**
+     * @return The thermal conductivity of this block entity.
+     * Determines how efficiently it transfers heat
+     * to or from neighboring blocks or entities.
+     */
+    float getThermalConductivity();
+;
+    /**
+     * @return The current temperature of this block entity,
+     * expressed in Kelvin or in the mod’s internal unit.
+     */
     float getTemperature();
 
+    default void setTemperature(float T){
+        addTemperature( T - getTemperature());
+    }
+
+    /**
+     * Applies a change in temperature to this block entity.
+     *
+     * @param dT The temperature delta to apply.
+     *           Negative values decrease temperature (cooling),
+     *           positive values increase it (heating).
+     */
     void addTemperature(float dT);
 
+    /**
+     * @return The thermal capacity of this block entity.
+     * Higher values indicate that more energy is required
+     * to change its temperature.
+     */
     float getThermalCapacity();
 }

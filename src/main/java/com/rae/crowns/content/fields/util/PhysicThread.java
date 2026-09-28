@@ -17,6 +17,7 @@ public class PhysicThread extends Thread {
      */
     public final Stats stats = new Stats(4_000);
     private final    TemperatureSolver tempSolver = new TemperatureSolver();
+    private final   OldTemperatureTicker legacySolver = new OldTemperatureTicker();
     private final    long              intervalNs;
     private volatile boolean           running    = true;
     private          int               tickCounter;
@@ -138,7 +139,7 @@ public class PhysicThread extends Thread {
             }
         }
         if (CROWNSConfigs.SERVER.thermal.legacyExplicitSolver.get()) {
-            OldTemperatureTicker.tick(toTick, data);
+            legacySolver.cleanerTick(toTick, data);
         } else {
             tempSolver.tick(toTick, data);
         }

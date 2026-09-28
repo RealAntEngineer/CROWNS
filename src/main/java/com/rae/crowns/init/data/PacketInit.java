@@ -3,6 +3,7 @@ package com.rae.crowns.init.data;
 
 import com.rae.crowns.CROWNS;
 import com.rae.crowns.content.fields.util.UpdateSectionsPacket;
+import com.rae.crowns.content.nuclear.packets.RenderExplosionPacket;
 import com.rae.crowns.content.thermodynamics.turbine.UpdateSteamFlowPacket;
 import com.simibubi.create.Create;
 import net.createmod.catnip.net.base.BasePacketPayload;
@@ -15,7 +16,9 @@ import java.util.Locale;
 
 public enum PacketInit implements BasePacketPayload.PacketTypeProvider {
     UPDATE_STEAM_FLOW(UpdateSteamFlowPacket.class, UpdateSteamFlowPacket.STREAM_CODEC),
-    UPDATE_SECTIONS(UpdateSectionsPacket.class, UpdateSectionsPacket.STREAM_CODEC);
+    UPDATE_SECTIONS(UpdateSectionsPacket.class, UpdateSectionsPacket.STREAM_CODEC),
+    RENDER_EXPLOSION(RenderExplosionPacket.class, RenderExplosionPacket.STREAM_CODEC);
+
 
     private final CatnipPacketRegistry.PacketType<?> type;
 

@@ -1,7 +1,10 @@
 package com.rae.crowns.content.fields.util;
 
-import com.rae.formicapi.foundation.math.operators.HashSparseMatrix;
-import com.rae.formicapi.foundation.math.operators.PaddedCSRMatrix;
+import com.rae.formicapi.foundation.math.operators.backend.cpu.CpuDoubleVector;
+import com.rae.formicapi.foundation.math.operators.linear.HashSparseMatrix;
+import com.rae.formicapi.foundation.math.operators.linear.PaddedCSRMatrix;
+import com.rae.formicapi.foundation.math.operators.vectors.DoubleVector;
+import com.rae.formicapi.foundation.math.operators.vectors.WorkingBuffer;
 import com.rae.formicapi.foundation.math.solvers.ConjugateGradient;
 import com.rae.formicapi.foundation.math.solvers.LeastSquare;
 import it.unimi.dsi.fastutil.longs.*;
@@ -128,19 +131,16 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
         updateDynamicData(data);
 
         extractFieldValues(physicsMatrix, data);
+        double[] solution = physicsMatrix.getInitX();
 
-        double[] solution = ConjugateGradient.solve(
+        ConjugateGradient.solve(
                 physicsMatrix.assemblyMatrix(),
-                physicsMatrix.getInitX(),          // warm start from previous tick, solution written in-place
-                buildRhs(physicsMatrix),
+                new CpuDoubleVector(solution),          // warm start from previous tick, solution written in-place
+                new CpuDoubleVector(buildRhs(physicsMatrix)),
                 getSolverMaxIterations(),
                 getSolverTolerance() * physicsMatrix.size(),
-                physicsMatrix.cgR,
-                physicsMatrix.cgP,
-                physicsMatrix.cgAp,
-                true
+                physicsMatrix.nBuffer
         );
-
         /*LeastSquare2.solve(
                 physicsMatrix.assemblyMatrix(),
                 buildRhs(physicsMatrix),
@@ -574,11 +574,13 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
          * Pass these to {@link LeastSquare#solve} via the overload that accepts
          * pre-allocated working buffers.
          */
-        double[] cgR;
-        double[] cgP;
-        double[] cgAtb;
-        double[] cgAp;
-        double[] cgTemp;
+        //double[] cgR;
+        //double[] cgP;
+        //double[] cgAtb;
+        //double[] cgAp;
+        //double[] cgTemp;
+        WorkingBuffer<DoubleVector> nBuffer;
+        WorkingBuffer<DoubleVector> mBuffer;
         private PaddedCSRMatrix assemblyMatrix;
         private double[]        sourceVector;
         private int             size;
@@ -591,11 +593,13 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
             this.maxNnzPerRow = maxNnzPerRow;
             this.assemblyMatrix = new PaddedCSRMatrix(size, size, maxNnzPerRow);
             this.sourceVector = new double[size];
-            this.cgR = new double[size];
-            this.cgP = new double[size];
-            this.cgAp = new double[size];
-            this.cgAtb = new double[size];
-            this.cgTemp = new double[size];
+            this.nBuffer = new WorkingBuffer<>(3, () -> new CpuDoubleVector(size));
+            this.mBuffer = new WorkingBuffer<>(3, () -> new CpuDoubleVector(size));
+            //this.cgR = new double[size];
+            //this.cgP = new double[size];
+            //this.cgAp = new double[size];
+            //this.cgAtb = new double[size];
+            //this.cgTemp = new double[size];
             this.cgRhs = new double[size];
 
         }
@@ -627,15 +631,17 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
         final void resize(int voxelChanged) {
             int newSize = this.size + voxelChanged;
             assemblyMatrix.resize(newSize);
+            nBuffer.resize(newSize);
+            mBuffer.resize(newSize);
 
-            if (newSize > cgR.length) {
+            if (newSize > sourceVector.length) {
                 this.sourceVector = Arrays.copyOf(sourceVector, newSize);
                 this.cgRhs = Arrays.copyOf(cgRhs, newSize);
-                this.cgR = Arrays.copyOf(cgR, newSize);
-                this.cgP = Arrays.copyOf(cgP, newSize);
-                this.cgAp = Arrays.copyOf(cgAp, newSize);
-                this.cgAtb = Arrays.copyOf(cgAtb, newSize);
-                this.cgTemp = Arrays.copyOf(cgTemp, newSize);
+                //this.cgR = Arrays.copyOf(cgR, newSize);
+                //this.cgP = Arrays.copyOf(cgP, newSize);
+                //this.cgAp = Arrays.copyOf(cgAp, newSize);
+                //this.cgAtb = Arrays.copyOf(cgAtb, newSize);
+                //this.cgTemp = Arrays.copyOf(cgTemp, newSize);
             }
             this.size = newSize;
             onResize(newSize);

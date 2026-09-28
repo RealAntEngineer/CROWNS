@@ -1,6 +1,7 @@
 package com.rae.crowns.config;
 
 
+import com.rae.crowns.Constants;
 import com.rae.crowns.content.nuclear.fuel_assembly.AssemblyBlockEntity;
 import net.createmod.catnip.config.ConfigBase;
 import org.lwjgl.system.NonnullDefault;
@@ -14,9 +15,19 @@ public class CROWNSNuclear extends ConfigBase {
     public final ConfigBase.ConfigFloat negativeThermalCoef      = f(0.0075f, 0, "negativeThermalCoef", Comments.negativeThermalCoef);
 
     @Override
+    public void onLoad() {
+        super.onLoad();
+        AssemblyBlockEntity.reloadConfig();
+        Constants.neutronFluxMultiplicator = neutronFluxMultiplicator.getF();
+
+    }
+
+    @Override
     public void onReload() {
         super.onReload();
         AssemblyBlockEntity.reloadConfig();
+        Constants.neutronFluxMultiplicator = neutronFluxMultiplicator.getF();
+
     }
 
     @Override

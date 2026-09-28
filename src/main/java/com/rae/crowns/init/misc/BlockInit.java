@@ -1,10 +1,13 @@
 package com.rae.crowns.init.misc;
 
 import com.rae.crowns.content.nuclear.corium.SolidCoriumBlock;
+import com.rae.crowns.content.nuclear.detectors.NeutronDetector;
+import com.rae.crowns.content.nuclear.display.ReactorMonitorBlock;
 import com.rae.crowns.content.nuclear.fuel_assembly.AssemblyBlock;
 import com.rae.crowns.content.nuclear.rod.GraphiteSleeveBlock;
 import com.rae.crowns.content.nuclear.rod.RodBlock;
 import com.rae.crowns.content.nuclear.rod.RodDriverBlock;
+import com.rae.crowns.content.nuclear.shielding.CasingBlocks;
 import com.rae.crowns.content.nuclear.uranium.UraniumOreBlock;
 import com.rae.crowns.content.thermodynamics.compressor.CompressorBlock;
 import com.rae.crowns.content.thermodynamics.conduction.HeatExchangerBlock;
@@ -22,6 +25,8 @@ import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -162,12 +167,45 @@ public class BlockInit {
             .block("fuel_assembly", AssemblyBlock::new)
             .initialProperties(SharedProperties::softMetal)
             .blockstate(
-                    (c, p) -> BlockStateGen.axisBlock(
-                            c, p, state ->
-                                    p.models().getExistingFile(p.modLoc("block/fuel_assembly/" +
-                                            state.getValue(AssemblyBlock.ACTIVITY).getSerializedName()))
-                    )
-            )
+                    (c, p) -> BlockStateGen.axisBlock(c, p, state -> {
+                        int dmg = state.getValue(AssemblyBlock.DAMAGE).ordinal();
+                        int act = state.getValue(AssemblyBlock.ACTIVITY).ordinal();
+                        int temp = state.getValue(AssemblyBlock.TEMPERATURE).ordinal();
+
+                        int col = temp;
+                        int row = dmg * 3 + act;
+                        float width = 16f/96;
+                        float height = 16f/144;
+
+                        float sideU0 = (col * 32f) * width;
+                        float sideU1 = (col * 32f + 16) * width;
+                        float topU0  = (col * 32f + 16) * width;
+                        float topU1  = (col * 32f + 16 + 16) * width;
+                        float v0 = (row * 16f) * height;
+                        float v1 = (row * 16f + 16f) * height;
+
+                        String name = "block/new_fuel_cell/"
+                                + state.getValue(AssemblyBlock.DAMAGE).getSerializedName()
+                                + state.getValue(AssemblyBlock.ACTIVITY).getSerializedName()
+                                + state.getValue(AssemblyBlock.TEMPERATURE).getSerializedName();
+
+                        ResourceLocation atlas = p.modLoc("block/new_cell/atlas"); // your single shared PNG
+
+                        return p.models().getBuilder(name)
+                                .parent(p.models().getExistingFile(p.mcLoc("block/block")))
+                                .texture("side", atlas)
+                                .texture("top", atlas)
+                                .texture("particle", atlas)
+                                .element()
+                                .from(0, 0, 0).to(16, 16, 16)
+                                .face(Direction.NORTH).uvs(sideU0, v0, sideU1, v1).texture("#side").cullface(Direction.NORTH).end()
+                                .face(Direction.SOUTH).uvs(sideU0, v0, sideU1, v1).texture("#side").cullface(Direction.SOUTH).end()
+                                .face(Direction.EAST).uvs(sideU0, v0, sideU1, v1).texture("#side").cullface(Direction.EAST).end()
+                                .face(Direction.WEST).uvs(sideU0, v0, sideU1, v1).texture("#side").cullface(Direction.WEST).end()
+                                .face(Direction.UP).uvs(topU0, v0, topU1, v1).texture("#top").cullface(Direction.UP).end()
+                                .face(Direction.DOWN).uvs(topU0, v0, topU1, v1).texture("#top").cullface(Direction.DOWN).end()
+                                .end();
+                    }))
             /*.blockstate((c, p) -> p.getVariantBuilder(c.getEntry())
                     .forAllStates(state -> {
                         Direction.Axis axis = state.getValue(BlockStateProperties.AXIS);
@@ -218,6 +256,13 @@ public class BlockInit {
             .build()
             .register();
 
+    public static final BlockEntry<Block> DEPLETED_URANIUM_BLOCK = REGISTRATE
+            .block("depleted_uranium_block", Block::new)
+            .initialProperties(SharedProperties::netheriteMetal)
+            .item()
+            .build()
+            .register();
+
     public static final BlockEntry<SolidCoriumBlock> SOLID_CORIUM = REGISTRATE
             .block("solid_corium", SolidCoriumBlock::new)
             .initialProperties(SharedProperties::stone)
@@ -225,6 +270,37 @@ public class BlockInit {
             .item()
             .build()
             .register();
+
+    public static final BlockEntry<CasingBlocks.ReactorCasing> REACTOR_CASING = REGISTRATE
+            .block("reactor_casing", CasingBlocks.ReactorCasing::new)
+            .initialProperties(SharedProperties::softMetal)
+            .item()
+            .build()
+            .register();
+
+    public static final BlockEntry<CasingBlocks.ReactorVessel> REACTOR_VESSEL   = REGISTRATE
+            .block("reactor_vessel", CasingBlocks.ReactorVessel::new)
+            .initialProperties(SharedProperties::softMetal)
+            .item()
+            .build()
+            .register();
+
+    public static final BlockEntry<NeutronDetector>            NEUTRON_DETECTOR = REGISTRATE
+            .block("neutron_detector", NeutronDetector::new)
+            .initialProperties(SharedProperties::softMetal)
+            .blockstate(BlockStateGen.directionalBlockProvider(false))
+            .item()
+            .build()
+            .register();
+
+    public static final BlockEntry<ReactorMonitorBlock> REACTOR_MONITOR = REGISTRATE
+            .block("reactor_monitor", ReactorMonitorBlock::new)
+            .initialProperties(SharedProperties::softMetal)
+            .properties(BlockBehaviour.Properties::noOcclusion)
+            .item()
+            .build()
+            .register();
+
 
     private static @NotNull ToIntFunction<BlockState> litBlockEmission(int lightLevel) {
         return (blockState) -> blockState.getValue(BlockStateProperties.LIT) ? lightLevel : 0;

@@ -39,6 +39,7 @@ import java.util.function.Predicate;
 
 public class AssemblyBlock extends RotatedPillarBlock implements IBE<AssemblyBlockEntity> {
     public static final EnumProperty<Temperature> TEMPERATURE = EnumProperty.create("temperature", Temperature.class); //T*10
+    public static final EnumProperty<Damage> DAMAGE = EnumProperty.create("damage", Damage.class);
     public static final EnumProperty<Activity>    ACTIVITY    = EnumProperty.create("activity", Activity.class);
 
     private static final int placementHelperId = PlacementHelpers.register(new AssemblyBlock.PlacementHelper());
@@ -47,12 +48,13 @@ public class AssemblyBlock extends RotatedPillarBlock implements IBE<AssemblyBlo
         super(properties);
         this.registerDefaultState(this.defaultBlockState()
                 .setValue(TEMPERATURE, Temperature.COLD)
+                .setValue(DAMAGE, Damage.NONE)
                 .setValue(ACTIVITY, Activity.NONE));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.@NotNull Builder<Block, BlockState> builder) {
-        builder.add(TEMPERATURE, ACTIVITY);
+        builder.add(TEMPERATURE, ACTIVITY, DAMAGE);
         super.createBlockStateDefinition(builder);
     }
 
@@ -125,7 +127,6 @@ public class AssemblyBlock extends RotatedPillarBlock implements IBE<AssemblyBlo
         return stack;
     }
 
-
     public enum Activity implements StringRepresentable {
         NONE, LOW, HIGH;
 
@@ -137,6 +138,15 @@ public class AssemblyBlock extends RotatedPillarBlock implements IBE<AssemblyBlo
 
     public enum Temperature implements StringRepresentable {
         COLD, WARM, HOT;
+
+        @Override
+        public @NotNull String getSerializedName() {
+            return this.name().toLowerCase();
+        }
+    }
+
+    public enum Damage implements StringRepresentable {
+        NONE, SLIGHT, BROKEN;
 
         @Override
         public @NotNull String getSerializedName() {

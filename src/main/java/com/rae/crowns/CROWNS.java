@@ -62,6 +62,7 @@ public class CROWNS {
         DisplaySourceInit.register();
         CreativeModeTabsInit.register(modEventBus);
         ParticleTypeInit.register(modEventBus);
+        EffectsInit.register(modEventBus);
         DataComponentsInit.register(modEventBus);
         PartialModelInit.init();
         EntityDataSerializersInit.register(modEventBus);

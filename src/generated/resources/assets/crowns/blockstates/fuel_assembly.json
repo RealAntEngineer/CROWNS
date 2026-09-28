@@ -1,119 +1,353 @@
 {
   "variants": {
-    "activity=high,axis=x,temperature=cold": {
-      "model": "crowns:block/fuel_assembly/high",
+    "activity=high,axis=x,damage=broken,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/brokenhighcold",
       "x": 90,
       "y": 90
     },
-    "activity=high,axis=x,temperature=hot": {
-      "model": "crowns:block/fuel_assembly/high",
+    "activity=high,axis=x,damage=broken,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/brokenhighhot",
       "x": 90,
       "y": 90
     },
-    "activity=high,axis=x,temperature=warm": {
-      "model": "crowns:block/fuel_assembly/high",
+    "activity=high,axis=x,damage=broken,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/brokenhighwarm",
       "x": 90,
       "y": 90
     },
-    "activity=high,axis=y,temperature=cold": {
-      "model": "crowns:block/fuel_assembly/high"
+    "activity=high,axis=x,damage=none,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/nonehighcold",
+      "x": 90,
+      "y": 90
     },
-    "activity=high,axis=y,temperature=hot": {
-      "model": "crowns:block/fuel_assembly/high"
+    "activity=high,axis=x,damage=none,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/nonehighhot",
+      "x": 90,
+      "y": 90
     },
-    "activity=high,axis=y,temperature=warm": {
-      "model": "crowns:block/fuel_assembly/high"
+    "activity=high,axis=x,damage=none,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/nonehighwarm",
+      "x": 90,
+      "y": 90
     },
-    "activity=high,axis=z,temperature=cold": {
-      "model": "crowns:block/fuel_assembly/high",
+    "activity=high,axis=x,damage=slight,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/slighthighcold",
+      "x": 90,
+      "y": 90
+    },
+    "activity=high,axis=x,damage=slight,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/slighthighhot",
+      "x": 90,
+      "y": 90
+    },
+    "activity=high,axis=x,damage=slight,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/slighthighwarm",
+      "x": 90,
+      "y": 90
+    },
+    "activity=high,axis=y,damage=broken,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/brokenhighcold"
+    },
+    "activity=high,axis=y,damage=broken,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/brokenhighhot"
+    },
+    "activity=high,axis=y,damage=broken,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/brokenhighwarm"
+    },
+    "activity=high,axis=y,damage=none,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/nonehighcold"
+    },
+    "activity=high,axis=y,damage=none,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/nonehighhot"
+    },
+    "activity=high,axis=y,damage=none,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/nonehighwarm"
+    },
+    "activity=high,axis=y,damage=slight,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/slighthighcold"
+    },
+    "activity=high,axis=y,damage=slight,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/slighthighhot"
+    },
+    "activity=high,axis=y,damage=slight,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/slighthighwarm"
+    },
+    "activity=high,axis=z,damage=broken,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/brokenhighcold",
       "x": 90,
       "y": 180
     },
-    "activity=high,axis=z,temperature=hot": {
-      "model": "crowns:block/fuel_assembly/high",
+    "activity=high,axis=z,damage=broken,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/brokenhighhot",
       "x": 90,
       "y": 180
     },
-    "activity=high,axis=z,temperature=warm": {
-      "model": "crowns:block/fuel_assembly/high",
+    "activity=high,axis=z,damage=broken,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/brokenhighwarm",
       "x": 90,
       "y": 180
     },
-    "activity=low,axis=x,temperature=cold": {
-      "model": "crowns:block/fuel_assembly/low",
+    "activity=high,axis=z,damage=none,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/nonehighcold",
+      "x": 90,
+      "y": 180
+    },
+    "activity=high,axis=z,damage=none,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/nonehighhot",
+      "x": 90,
+      "y": 180
+    },
+    "activity=high,axis=z,damage=none,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/nonehighwarm",
+      "x": 90,
+      "y": 180
+    },
+    "activity=high,axis=z,damage=slight,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/slighthighcold",
+      "x": 90,
+      "y": 180
+    },
+    "activity=high,axis=z,damage=slight,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/slighthighhot",
+      "x": 90,
+      "y": 180
+    },
+    "activity=high,axis=z,damage=slight,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/slighthighwarm",
+      "x": 90,
+      "y": 180
+    },
+    "activity=low,axis=x,damage=broken,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/brokenlowcold",
       "x": 90,
       "y": 90
     },
-    "activity=low,axis=x,temperature=hot": {
-      "model": "crowns:block/fuel_assembly/low",
+    "activity=low,axis=x,damage=broken,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/brokenlowhot",
       "x": 90,
       "y": 90
     },
-    "activity=low,axis=x,temperature=warm": {
-      "model": "crowns:block/fuel_assembly/low",
+    "activity=low,axis=x,damage=broken,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/brokenlowwarm",
       "x": 90,
       "y": 90
     },
-    "activity=low,axis=y,temperature=cold": {
-      "model": "crowns:block/fuel_assembly/low"
-    },
-    "activity=low,axis=y,temperature=hot": {
-      "model": "crowns:block/fuel_assembly/low"
-    },
-    "activity=low,axis=y,temperature=warm": {
-      "model": "crowns:block/fuel_assembly/low"
-    },
-    "activity=low,axis=z,temperature=cold": {
-      "model": "crowns:block/fuel_assembly/low",
-      "x": 90,
-      "y": 180
-    },
-    "activity=low,axis=z,temperature=hot": {
-      "model": "crowns:block/fuel_assembly/low",
-      "x": 90,
-      "y": 180
-    },
-    "activity=low,axis=z,temperature=warm": {
-      "model": "crowns:block/fuel_assembly/low",
-      "x": 90,
-      "y": 180
-    },
-    "activity=none,axis=x,temperature=cold": {
-      "model": "crowns:block/fuel_assembly/none",
+    "activity=low,axis=x,damage=none,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/nonelowcold",
       "x": 90,
       "y": 90
     },
-    "activity=none,axis=x,temperature=hot": {
-      "model": "crowns:block/fuel_assembly/none",
+    "activity=low,axis=x,damage=none,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/nonelowhot",
       "x": 90,
       "y": 90
     },
-    "activity=none,axis=x,temperature=warm": {
-      "model": "crowns:block/fuel_assembly/none",
+    "activity=low,axis=x,damage=none,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/nonelowwarm",
       "x": 90,
       "y": 90
     },
-    "activity=none,axis=y,temperature=cold": {
-      "model": "crowns:block/fuel_assembly/none"
+    "activity=low,axis=x,damage=slight,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/slightlowcold",
+      "x": 90,
+      "y": 90
     },
-    "activity=none,axis=y,temperature=hot": {
-      "model": "crowns:block/fuel_assembly/none"
+    "activity=low,axis=x,damage=slight,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/slightlowhot",
+      "x": 90,
+      "y": 90
     },
-    "activity=none,axis=y,temperature=warm": {
-      "model": "crowns:block/fuel_assembly/none"
+    "activity=low,axis=x,damage=slight,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/slightlowwarm",
+      "x": 90,
+      "y": 90
     },
-    "activity=none,axis=z,temperature=cold": {
-      "model": "crowns:block/fuel_assembly/none",
+    "activity=low,axis=y,damage=broken,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/brokenlowcold"
+    },
+    "activity=low,axis=y,damage=broken,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/brokenlowhot"
+    },
+    "activity=low,axis=y,damage=broken,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/brokenlowwarm"
+    },
+    "activity=low,axis=y,damage=none,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/nonelowcold"
+    },
+    "activity=low,axis=y,damage=none,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/nonelowhot"
+    },
+    "activity=low,axis=y,damage=none,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/nonelowwarm"
+    },
+    "activity=low,axis=y,damage=slight,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/slightlowcold"
+    },
+    "activity=low,axis=y,damage=slight,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/slightlowhot"
+    },
+    "activity=low,axis=y,damage=slight,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/slightlowwarm"
+    },
+    "activity=low,axis=z,damage=broken,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/brokenlowcold",
       "x": 90,
       "y": 180
     },
-    "activity=none,axis=z,temperature=hot": {
-      "model": "crowns:block/fuel_assembly/none",
+    "activity=low,axis=z,damage=broken,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/brokenlowhot",
       "x": 90,
       "y": 180
     },
-    "activity=none,axis=z,temperature=warm": {
-      "model": "crowns:block/fuel_assembly/none",
+    "activity=low,axis=z,damage=broken,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/brokenlowwarm",
+      "x": 90,
+      "y": 180
+    },
+    "activity=low,axis=z,damage=none,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/nonelowcold",
+      "x": 90,
+      "y": 180
+    },
+    "activity=low,axis=z,damage=none,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/nonelowhot",
+      "x": 90,
+      "y": 180
+    },
+    "activity=low,axis=z,damage=none,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/nonelowwarm",
+      "x": 90,
+      "y": 180
+    },
+    "activity=low,axis=z,damage=slight,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/slightlowcold",
+      "x": 90,
+      "y": 180
+    },
+    "activity=low,axis=z,damage=slight,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/slightlowhot",
+      "x": 90,
+      "y": 180
+    },
+    "activity=low,axis=z,damage=slight,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/slightlowwarm",
+      "x": 90,
+      "y": 180
+    },
+    "activity=none,axis=x,damage=broken,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/brokennonecold",
+      "x": 90,
+      "y": 90
+    },
+    "activity=none,axis=x,damage=broken,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/brokennonehot",
+      "x": 90,
+      "y": 90
+    },
+    "activity=none,axis=x,damage=broken,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/brokennonewarm",
+      "x": 90,
+      "y": 90
+    },
+    "activity=none,axis=x,damage=none,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/nonenonecold",
+      "x": 90,
+      "y": 90
+    },
+    "activity=none,axis=x,damage=none,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/nonenonehot",
+      "x": 90,
+      "y": 90
+    },
+    "activity=none,axis=x,damage=none,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/nonenonewarm",
+      "x": 90,
+      "y": 90
+    },
+    "activity=none,axis=x,damage=slight,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/slightnonecold",
+      "x": 90,
+      "y": 90
+    },
+    "activity=none,axis=x,damage=slight,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/slightnonehot",
+      "x": 90,
+      "y": 90
+    },
+    "activity=none,axis=x,damage=slight,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/slightnonewarm",
+      "x": 90,
+      "y": 90
+    },
+    "activity=none,axis=y,damage=broken,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/brokennonecold"
+    },
+    "activity=none,axis=y,damage=broken,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/brokennonehot"
+    },
+    "activity=none,axis=y,damage=broken,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/brokennonewarm"
+    },
+    "activity=none,axis=y,damage=none,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/nonenonecold"
+    },
+    "activity=none,axis=y,damage=none,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/nonenonehot"
+    },
+    "activity=none,axis=y,damage=none,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/nonenonewarm"
+    },
+    "activity=none,axis=y,damage=slight,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/slightnonecold"
+    },
+    "activity=none,axis=y,damage=slight,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/slightnonehot"
+    },
+    "activity=none,axis=y,damage=slight,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/slightnonewarm"
+    },
+    "activity=none,axis=z,damage=broken,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/brokennonecold",
+      "x": 90,
+      "y": 180
+    },
+    "activity=none,axis=z,damage=broken,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/brokennonehot",
+      "x": 90,
+      "y": 180
+    },
+    "activity=none,axis=z,damage=broken,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/brokennonewarm",
+      "x": 90,
+      "y": 180
+    },
+    "activity=none,axis=z,damage=none,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/nonenonecold",
+      "x": 90,
+      "y": 180
+    },
+    "activity=none,axis=z,damage=none,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/nonenonehot",
+      "x": 90,
+      "y": 180
+    },
+    "activity=none,axis=z,damage=none,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/nonenonewarm",
+      "x": 90,
+      "y": 180
+    },
+    "activity=none,axis=z,damage=slight,temperature=cold": {
+      "model": "crowns:block/new_fuel_cell/slightnonecold",
+      "x": 90,
+      "y": 180
+    },
+    "activity=none,axis=z,damage=slight,temperature=hot": {
+      "model": "crowns:block/new_fuel_cell/slightnonehot",
+      "x": 90,
+      "y": 180
+    },
+    "activity=none,axis=z,damage=slight,temperature=warm": {
+      "model": "crowns:block/new_fuel_cell/slightnonewarm",
       "x": 90,
       "y": 180
     }

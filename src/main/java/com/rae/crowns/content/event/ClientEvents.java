@@ -1,9 +1,13 @@
 package com.rae.crowns.content.event;
 
 import com.rae.crowns.content.fields.util.PhysicThread;
+import com.rae.crowns.content.hazards.HazardEntry;
+import com.rae.crowns.content.hazards.HazardSystem;
 import com.rae.crowns.content.nuclear.IAmFissileMaterial;
 import com.rae.crowns.content.sound.CrownsSoundScapes;
 import com.rae.crowns.content.thermodynamics.turbine.SteamFlowManager;
+import com.rae.crowns.init.misc.BlockInit;
+import com.rae.crowns.init.misc.TagsInit;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
@@ -18,6 +22,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import org.lwjgl.system.NonnullDefault;
 
@@ -68,6 +73,12 @@ public class ClientEvents {
                                     .append(Component.literal(String.format(" : %.2f %%", concentration * 100)).withStyle(ChatFormatting.GRAY)));
                 }
             }
+        }
+
+        HazardSystem.addFullTooltip(itemStack, components);
+
+        if (TagsInit.CustomBlockTags.SHIELDING.matches(itemStack)) {
+            components.add(Component.literal("[Radiation Shielding]").withStyle(ChatFormatting.DARK_GREEN));
         }
 
     }
