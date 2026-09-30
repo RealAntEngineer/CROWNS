@@ -120,12 +120,21 @@ public class PhysicThread extends Thread {
     public void tick(ServerLevel serverLevel) {
         PhysicsWorldData data = PhysicsSaveManager.get(serverLevel);
         if (data == null) return;
+        data.debugDump("Start of tick");
+
         data.setCurrentTime((int) serverLevel.getGameTime());
         data.initialise(serverLevel);
+
+        data.debugDump("After Initialisation");
+
         data.updateChangedBlocks(serverLevel, tempSolver);
         //this is too long... do the gathering of section to tick every few iteration (10 ticks ?)
         LongSet loadedSections      = data.getLoadedSections(); // LongSet view of keys
         LongSet nearDynamicSections = data.getNearDynamic();
+        //TODO add very hot layers (reactor explosion can left traces)
+        // logic could be : let the layer that have been sent to ticking tick until they are marked as no longer needing it
+        // even if they are not near a Dynamic section.
+        // layer that can be marked as needing tick are the one that
         LongSet toTick              = new LongOpenHashSet();
 
         // Compute intersection efficiently
@@ -144,6 +153,9 @@ public class PhysicThread extends Thread {
             tempSolver.tick(toTick, data);
         }
         //RANSTicker.tick(toTick, data);
+
+        data.debugDump("End of tick");
+
 
         if (tickCounter % 20 == 0) {
             PhysicsSaveManager.sendUpdate(serverLevel);

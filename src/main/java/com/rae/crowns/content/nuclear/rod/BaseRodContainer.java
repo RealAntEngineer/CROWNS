@@ -5,6 +5,7 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.utility.ServerSpeedProvider;
+import net.createmod.catnip.data.Couple;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -274,5 +275,15 @@ public class BaseRodContainer extends SmartBlockEntity implements IRodContainerB
                 .forGoggles(tooltip, 1);
 
         return true;
+    }
+
+    @Override
+    public Couple<Float> absorbNeutrons(Couple<Float> radiationFlux) {
+        return null;
+    }
+
+    @Override
+    public float getEffectiveK() {
+        return 0;
     }
 }

@@ -141,7 +141,10 @@ public class PhysicsSaveManager {
         worldDataMap.clear();
         //worldLoadedSections.clear();
         for (ServerLevel level : server.getAllLevels()) {
-            worldDataMap.put(level.dimension(), PhysicsWorldData.loadData(level));
+            PhysicsWorldData newData = PhysicsWorldData.loadData(level);
+            newData.debugDump("Server Started");
+            worldDataMap.put(level.dimension(), newData);
+
         }
     }
 

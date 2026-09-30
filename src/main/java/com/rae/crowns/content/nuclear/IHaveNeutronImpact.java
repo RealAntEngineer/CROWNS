@@ -3,12 +3,13 @@ package com.rae.crowns.content.nuclear;
 
 import com.rae.crowns.CROWNS;
 import net.createmod.catnip.data.Couple;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.HashMap;
 import java.util.Map;
 
-public interface IAmFissileMaterial extends IAmRadioactiveSource {
+public interface IHaveNeutronImpact {
     //calculate from cross-section (barn), depth (1 meter) and concentration ( as mox fuel isn't a 1m by 1m block of uranium)
     // Absorption law :
     // I = I0* exp(-ln ( dx * c * PI/4 +1 )/dx*L)
@@ -38,6 +39,18 @@ public interface IAmFissileMaterial extends IAmRadioactiveSource {
      * @return the out coming flux
      */
     Couple<Float> absorbNeutrons(Couple<Float> radiationFlux);
+
+    /**
+     * Position-aware variant, used by the cached ray tracer. Most impacts don't care where in the ray they were hit,
+     * but a rod overhanging into a neighbouring cell does.
+     *
+     * @param radiationFlux the incoming flux
+     * @param rayPos        the cell of the ray where this impact was registered
+     * @return the out coming flux
+     */
+    default Couple<Float> absorbNeutrons(Couple<Float> radiationFlux, BlockPos rayPos) {
+        return absorbNeutrons(radiationFlux);
+    }
 
     float getEffectiveK();
 }

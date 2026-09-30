@@ -62,7 +62,9 @@ public abstract class CoriumFluid extends BaseFlowingFluid {
         public boolean isSource(FluidState state) {
             return false;
         }
-    }    @Override
+    }
+
+    @Override
     public void tick(Level level, BlockPos pos, FluidState state) {
         //schedule tick ?
         //make neighbor blocks decay

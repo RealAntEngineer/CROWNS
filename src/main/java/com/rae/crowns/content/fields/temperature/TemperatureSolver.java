@@ -1,5 +1,6 @@
 package com.rae.crowns.content.fields.temperature;
 
+import com.rae.crowns.CROWNS;
 import com.rae.crowns.content.fields.util.AbstractDataLayer;
 import com.rae.crowns.content.fields.util.AbstractMatrixPhysicsSolver;
 import com.rae.crowns.content.fields.util.DataLayerType;
@@ -29,8 +30,8 @@ import java.util.*;
 @NonnullDefault
 public final class TemperatureSolver extends AbstractMatrixPhysicsSolver<TemperatureSolver.ThermalMatrix> {
 
-    public static float DT       = 1 / 20f;
-    public static float CAPACITY = 3e4f;
+    public static float DT       =  1/20f;
+    public static float CAPACITY = 3e5f;
 
     private static final int TEMPERATURE = 0;
     private static final int DEFAULT_TEMPERATURE = 1;
@@ -39,7 +40,7 @@ public final class TemperatureSolver extends AbstractMatrixPhysicsSolver<Tempera
 
     double EPSILON = 1e-1f;
     double gamma = (double) DT / CAPACITY;          // diffusion time-scale
-    double beta  = 1e4 * DT / CAPACITY;          // resilience time-scale
+    double beta  = 1e5 * DT / CAPACITY;          // resilience time-scale
 
     // -------------------------------------------------------------------------
     // Configuration
@@ -85,14 +86,21 @@ public final class TemperatureSolver extends AbstractMatrixPhysicsSolver<Tempera
     protected void extractFieldValues(ThermalMatrix matrix, PhysicsWorldData data) {
         for (long packedSection : matrix.sections()) {
             int start = matrix.sectionToIndex().get(packedSection);
-            if (start < 0) continue;
-
+            if (start < 0) {
+                CROWNS.LOGGER.warn("Start index is below 1, shouldn't be possible");
+                continue;
+            }
             TemperatureDataLayer layer = (TemperatureDataLayer) data.getLayer(packedSection, DataLayerType.TEMPERATURE);
-            if (layer == null) continue;
+            if (layer == null) {
+                CROWNS.LOGGER.warn("Null layer sent to ticker, should have been eliminated above");
+                continue;
+            }
 
             for (short localIdx = 0; localIdx < 4096; localIdx++) {
 
                 matrix.T_current[start + localIdx] = layer.getDirect(localIdx);
+                //matrix.T_next[start + localIdx] = layer.getDirect(localIdx);
+
             }
         }
     }
@@ -172,8 +180,8 @@ public final class TemperatureSolver extends AbstractMatrixPhysicsSolver<Tempera
             data.setNeedTicking(packedSection);
 
             int idx    = start + index3DTo1D(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15);
-            float dT   = (float) (matrix.T_next[idx] - matrix.T_current[idx]);
-            source.addTemperature(dT);
+            //float dT   = (float) - matrix.T_current[idx];
+            source.setTemperature((float) matrix.T_next[idx]);
         });
     }
 

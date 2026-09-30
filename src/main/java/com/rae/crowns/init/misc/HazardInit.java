@@ -37,8 +37,8 @@ public class HazardInit {
         HazardSystem.register(ItemInit.ENRICHED_URANIUM_NUGGET.get(), makeNuclearData(u235.multiply(nugget)));
 
         // Blocks
-        HazardSystem.register(BlockInit.DEPLETED_URANIUM_BLOCK.get(), makeNuclearData(u238.multiply(block)));
-        HazardSystem.register(BlockInit.SOLID_CORIUM.get(), makeNuclearData(solid_corium));
+        HazardSystem.register(BlockInit.DEPLETED_URANIUM_BLOCK.get().asItem(), makeNuclearData(u238.multiply(block)));
+        HazardSystem.register(BlockInit.SOLID_CORIUM.get().asItem(), makeNuclearData(solid_corium));
     }
 
     // Looks a bit nice even if redundant

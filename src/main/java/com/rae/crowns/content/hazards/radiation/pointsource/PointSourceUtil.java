@@ -36,7 +36,7 @@ public class PointSourceUtil {
                     pos.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
 
                     Block block = level.getBlockState(pos).getBlock();
-                    Optional<HazardEntry> optionalEntry = HazardSystem.getOptionalEntryFromBlock(block);
+                    Optional<HazardEntry> optionalEntry = HazardSystem.getOptionalEntryFromItem(block.asItem());
                     optionalEntry.ifPresent((entry) -> {
                         blocks.put(new BlockPos(pos), entry);
                     });
@@ -46,7 +46,7 @@ public class PointSourceUtil {
 
         return blocks;
     }
-
+    /*
     public static HashMap<BlockPos, AssemblyBlockEntity> findAssemblies(BlockPos center, Level level, int radius) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         HashMap<BlockPos, AssemblyBlockEntity> blocks = new HashMap<>();
@@ -69,7 +69,7 @@ public class PointSourceUtil {
 
         return blocks;
     }
-
+*/
     public static ArrayList<BlockPos> getBresenhamLine(BlockPos org, BlockPos end) { // This method made me want to kill myself, Bresenham deserves a special place in hell
         ArrayList<BlockPos> blocks = new ArrayList<>();
 

@@ -682,6 +682,11 @@ public class OldTemperatureTicker {
 
                 }
             }
+
+            for (short idx = 0; idx < 4096; idx++) {
+                temperatureData.setDirect(idx, nextTemperature[sectionIdx * 4096 + idx]);
+            }
+
             if (boundaryChanged[0]) data.setNeedTicking(xmSection);
             if (boundaryChanged[1]) data.setNeedTicking(xpSection);
             if (boundaryChanged[2]) data.setNeedTicking(ymSection);
@@ -690,17 +695,6 @@ public class OldTemperatureTicker {
             if (boundaryChanged[5]) data.setNeedTicking(zpSection);
             if (anySignificantChange) data.setNeedTicking(packedSection);
             else data.setNoTicking(packedSection);
-            sectionIdx++;
-        }
-
-        sectionIdx = 0;
-        for (long packedSection : tickingSections) {
-            for (short idx = 0; idx < 4096; idx++) {
-                TemperatureDataLayer temperatureData = (TemperatureDataLayer) data.getLayer(packedSection, DataLayerType.TEMPERATURE);
-
-                assert temperatureData != null;
-                temperatureData.setDirect(idx, nextTemperature[sectionIdx * 4096 + idx]);
-            }
             sectionIdx++;
         }
 

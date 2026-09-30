@@ -30,16 +30,21 @@ public class TemperatureDataLayer extends AbstractDataLayer {
     @Override
     public @NotNull TemperatureDataLayer fromBytes(byte @NotNull [] bytes) {
         ByteBuffer buffer = ByteBuffer.wrap(bytes);
-        for (int i = 0; i < SIZE; i++) values[i] = (float) ((buffer.getShort() - Short.MIN_VALUE) / SCALE);
-        //for (int i = 0; i < SIZE; i++) defaultData[i] = buffer.getInt();
+        for (int i = 0; i < SIZE; i++) {
+            int raw = buffer.getShort() - Short.MIN_VALUE;   // 0..65535
+            values[i] = (float) (raw / SCALE);
+        }
         return this;
     }
 
     @Override
     public byte[] toBytes() {
-        ByteBuffer buffer = ByteBuffer.allocate(SIZE * 2);// * 2);
-        for (float value : values) buffer.putShort((short) ((value * SCALE) + Short.MIN_VALUE));
-        //for (int val : defaultData) buffer.putInt(val);
+        ByteBuffer buffer = ByteBuffer.allocate(SIZE * 2);
+        for (float value : values) {
+            double clamped = Math.clamp(value, MIN_TEMPERATURE, MAX_TEMPERATURE);
+            int raw = (int) Math.round(clamped * SCALE);      // 0..65535
+            buffer.putShort((short) (raw + Short.MIN_VALUE));
+        }
         return buffer.array();
     }
 

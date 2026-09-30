@@ -8,7 +8,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Supplier;
 
 import static com.rae.crowns.Constants.barnNa;
@@ -195,7 +194,7 @@ public class Nucleus {
     /**
      * Computes the neutron absorption and resulting nuclear transformation for this nucleus.
      *
-     * @param neutrons incoming neutron count (fast or thermal depending on {@code fast})
+     * @param neutrons incoming neutron count in moles (fast or thermal depending on {@code fast})
      * @param amount   quantity of this nucleus present, in moles
      * @param volume   volume occupied by the material, in m³
      * @param depth    thickness of the material along the neutron path, in meters
@@ -205,15 +204,32 @@ public class Nucleus {
      * neutrons emitted, and energy released; never {@code null}
      */
     public @NotNull NuclearTransformationResult fission(float neutrons, float amount, float volume, float depth, boolean fast) {
-        float surface     = volume / depth;
-        float neutronFlux = neutrons / surface;
+        float surface     = volume / depth; //m^2
+        float neutronFlux = neutrons / surface;//mol/m^2  in mole or direct count. (it's better if it's mole for energy)
         float sigma       = getNeutronCrossSections(fast);
-        float c           = amount / volume;
-        float absorbed    = c * neutronFlux * sigma * barnNa;//it's from wikipedia but I'm not convinced
+        float c           = amount / volume;//mol/m^3
+        //we use barnNa to convert the amount in mol into the number of elements (sigma is in barn per atom not mole !!!)
+        // flux is converted to mole than to pure count again.
+        float absorbed    = Math.min(neutrons, c * neutronFlux * sigma * barnNa);//it's from wikipedia but I'm not convinced
         if (absorptionEquation == null){
             absorptionEquation = absorptionEquationSupplier.get();
         }
         return absorptionEquation.compute(absorbed);
+    }
+
+    public @NotNull NuclearTransformationResult fissionDirect(float advancement) {
+        return absorptionEquation.compute(advancement);
+    }
+
+    public float absorb(float neutrons, float amount, float volume, float depth, boolean fast) {
+        float surface     = volume / depth; //m^2
+        float neutronFlux = neutrons / surface;//mol/m^2  in mole or direct count. (it's better if it's mole for energy)
+        float sigma       = getNeutronCrossSections(fast);
+        float c           = amount / volume;//mol/m^3
+        //we use barnNa to convert the amount in mol into the number of elements (sigma is in barn per atom not mole !!!)
+        // flux is converted to mole than to pure count again.
+
+        return Math.min(neutrons, c * neutronFlux * sigma * barnNa);
     }
 
     /**

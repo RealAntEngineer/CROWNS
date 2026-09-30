@@ -156,7 +156,7 @@ public class NucleusInit {
                             entry(DN6, 0.000273f)  // DN6
                     ),
                     2.39f, // prompt neutrons only
-                    19.54f * 1e12f
+                    19.54f * 1e12f//in J/mol
             ),
             () -> Nucleus.NuclearEquation.EMPTY,
             800f * Day
@@ -176,7 +176,9 @@ public class NucleusInit {
         Np239 = new Nucleus(239, 93,
                 () -> new Nucleus.NuclearEquation(Map.of(U239, 1f), 0, 0f), Day);
     }
-    public static Nucleus Am241Be = new Nucleus(241, 95, () -> new Nucleus.NuclearEquation(Map.of(Np237, 1f), 10f, 8.88e-13f), 100f * Day); // Exagerated for noticable effect
+    public static Nucleus Am241Be = new Nucleus(241, 95,
+            () -> new Nucleus.NuclearEquation(Map.of(Np237, 1f),
+                    10f, 8.88e-13f), 100f * Day); // Exagerated for noticable effect
 
 
     public static Nucleus Ba146 = new Nucleus(146, 56, () -> Nucleus.NuclearEquation.EMPTY, 2.16f * 20);

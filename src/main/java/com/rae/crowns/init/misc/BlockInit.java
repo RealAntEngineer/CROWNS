@@ -173,7 +173,7 @@ public class BlockInit {
                         int temp = state.getValue(AssemblyBlock.TEMPERATURE).ordinal();
 
                         int col = temp;
-                        int row = dmg * 3 + act;
+                        int row = 8 - (dmg + act * 3);//it's inverted
                         float width = 16f/96;
                         float height = 16f/144;
 

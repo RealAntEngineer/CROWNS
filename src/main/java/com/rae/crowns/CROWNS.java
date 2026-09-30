@@ -31,6 +31,7 @@ import org.slf4j.Logger;
 @SuppressWarnings("ALL")
 @Mod(CROWNS.MODID)//CreatingRotationOperatedWithNuclearScience
 public class CROWNS {
+    public static final boolean DEBUG = false;
     public static final String                    MODID              = "crowns";
     public static final Logger                    LOGGER             = LogUtils.getLogger();
     public static final CreateRegistrate          REGISTRATE         =

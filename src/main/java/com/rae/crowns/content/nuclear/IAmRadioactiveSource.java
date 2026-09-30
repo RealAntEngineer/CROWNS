@@ -52,9 +52,9 @@ public interface IAmRadioactiveSource {
         return reactivity;
     }
 
-    @Deprecated
+    /*@Deprecated
     default int impactEnv(BlockPos pos, Level level, Double range) {
-        float fastNeutrons = getRadioactiveActivity();
+        float fastNeutrons = getFastNeutronOutput();
         float slowNeutrons = 0f;
         int   rays         = 0;
         //should impact itself
@@ -69,11 +69,11 @@ public interface IAmRadioactiveSource {
         }
         return rays;
     }
-
+*/
     /**
      * @return an amount of neutron/tick
      */
-    float getRadioactiveActivity();
+    float getFastNeutronOutput();
 
     /**
      * make radiation impact the environment
@@ -82,7 +82,7 @@ public interface IAmRadioactiveSource {
      * @param level : a server level
      * @param range :  the range of impact
      */
-    @Deprecated
+    /*@Deprecated
     private static void traceNeutron(BlockPos pos, Level level, double range, Vec3 vec, float fastNeutrons) {
         //the surface isn't really a constant so a bit wrong
         //TODO make the surface a variable + why 50 ?
@@ -109,7 +109,7 @@ public interface IAmRadioactiveSource {
             BlockState state = level.getBlockState(child);
             if (state.hasBlockEntity()) {
                 BlockEntity childBE = level.getBlockEntity(child);
-                if (childBE instanceof IAmFissileMaterial fissileMaterial) {
+                if (childBE instanceof IHaveNeutronImpact fissileMaterial) {
                     Couple<Float> result = fissileMaterial.absorbNeutrons(Couple.create(fast, thermal));
                     fast = result.getFirst();
                     thermal = result.getSecond();
@@ -141,9 +141,10 @@ public interface IAmRadioactiveSource {
     }
 
     //inline ray tracing for radiation
+    @Deprecated
     default int moreOptimizedImpactEnv(BlockPos pos, Level level, Double range) {
 
-        float fastNeutrons = getRadioactiveActivity();
+        float fastNeutrons = getFastNeutronOutput();
         int   rays         = 0;
 
         int    steps        = range.intValue();
@@ -198,7 +199,7 @@ public interface IAmRadioactiveSource {
                 if (hasBlockEntity) {
                     be = cachedBlockEntity(level, child, beCache);
 
-                    if (be instanceof IAmFissileMaterial fissile) {
+                    if (be instanceof IHaveNeutronImpact fissile) {
                         Couple<Float> result =
                                 fissile.absorbNeutrons(Couple.create(fast, thermal));
                         fast = result.getFirst();
@@ -287,5 +288,5 @@ public interface IAmRadioactiveSource {
             cache.put(key, be);
         }
         return be;
-    }
+    }*/
 }

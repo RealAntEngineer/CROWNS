@@ -55,4 +55,10 @@ public class LocalPhysicData {
     public static @NotNull Set<SectionPos> getTickingSections() {
         return tickingSections;
     }
+
+    public static void reset(){
+        temperatureMap.clear();
+        tickingSections.clear();
+        lastTicked.clear();
+    }
 }

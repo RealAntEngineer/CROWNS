@@ -24,15 +24,8 @@ public class HazardSystem {
 
     public static final HashMap<Item, HazardData> itemMap = new HashMap<>();
 
-    public static void register(Object o, HazardData data) {
-        if (o instanceof Item)
-            itemMap.put((Item) o, data);
-        if (o instanceof Block)
-            itemMap.put(((Block) o).asItem(), data);//TODO ItemLike or Item no ? why do this !!!!
-    }
-
-    public static Optional<HazardEntry> getOptionalEntryFromBlock(Block block) {
-        return getOptionalEntryFromItem(block.asItem());
+    public static void register(Item item, HazardData data) {
+            itemMap.put(item, data);
     }
 
     public static Optional<HazardEntry> getOptionalEntryFromItem(Item item) {

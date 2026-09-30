@@ -16,14 +16,19 @@ import java.util.Objects;
 
 public class SteamFlowManager {
 
-    static @Nullable SteamFlowData storage = null;
+    private static @Nullable SteamFlowData storage = null;
+
+    private static final Object LOCK = new Object();
+
 
     public static void addSteamCurrent(ServerLevel level, SteamCurrent steamCurrent) {
         if (storage == null) return;
         //we need to verify that there is no steam current already present where we create ours.
-        storage.steamCurrents.computeIfAbsent(level.dimension().location(), d -> new ArrayList<>())
-                .add(steamCurrent);
-        storage.setDirty();
+        synchronized (LOCK) {
+            storage.steamCurrents.computeIfAbsent(level.dimension().location(), d -> new ArrayList<>())
+                    .add(steamCurrent);
+            storage.setDirty();
+        }
 
     }
 
@@ -31,44 +36,53 @@ public class SteamFlowManager {
         if (storage == null) {
             return;
         }
-        if (!storage.steamCurrents.containsKey(world.dimension().location())) {
-            storage.steamCurrents.put(world.dimension().location(), new ArrayList<>());
-        }
-        int before = getSFAmount();
-        storage.steamCurrents.getOrDefault(world.dimension().location(), List.of())
-                .removeIf(Objects::isNull);//ensure no Null Values
-        int after = getSFAmount();
+        int before, after;
 
-        if (before > after) {
-            CROWNS.LOGGER.warn("Detected and cleared {} null value in the steam currents storage", before - after);
-        }
-
-        if (world.getGameTime() % 40 == 0) {
+        synchronized (LOCK) {
+            if (!storage.steamCurrents.containsKey(world.dimension().location())) {
+                storage.steamCurrents.put(world.dimension().location(), new ArrayList<>());
+            }
             before = getSFAmount();
-            storage.steamCurrents.get(world.dimension().location())
-                    .removeIf(steamCurrent -> !steamCurrent.isValid(world));
+            List<SteamCurrent> currents = storage.steamCurrents
+                    .computeIfAbsent(world.dimension().location(), k -> new ArrayList<>());
+            currents.removeIf(Objects::isNull);//ensure no Null Values
             after = getSFAmount();
+
             if (before > after) {
-                CROWNS.LOGGER.warn("Detected and cleared {} invalid steam currents", before - after);
+                CROWNS.LOGGER.warn("Detected and cleared {} null value in the steam currents storage", before - after);
             }
 
+            if (world.getGameTime() % 40 == 0) {
+                before = getSFAmount();
+                storage.steamCurrents.get(world.dimension().location())
+                        .removeIf(steamCurrent -> !steamCurrent.isValid(world));
+                after = getSFAmount();
+                if (before > after) {
+                    CROWNS.LOGGER.warn("Detected and cleared {} invalid steam currents", before - after);
+                }
+
+            }
+            //there shouldn't be null values here.
+            storage.steamCurrents.get(world.dimension().location())
+                    .forEach(steamCurrent -> steamCurrent.tick(world));
+
         }
-        //there shouldn't be null values here.
-        storage.steamCurrents.get(world.dimension().location())
-                .forEach(steamCurrent -> steamCurrent.tick(world));
 
         if (after > 500) {
             CROWNS.LOGGER.warn("WARNING there is too much steam current on the server side to safely sync to client :  {}", after);
         } else {
+
             if (world instanceof ServerLevel serverLevel) {
                 for (ServerPlayer player : serverLevel.players()) {
+                    if (player.connection.getConnection().isMemoryConnection()) {
+                        continue; // host of the integrated server shares our static storage
+                    }
+
                     CatnipServices.NETWORK.sendToClientsTrackingAndSelf(player,
                             new UpdateSteamFlowPacket(storage, world.registryAccess()));
                 }
             }
         }
-
-
     }
 
     public static int getSFAmount() {

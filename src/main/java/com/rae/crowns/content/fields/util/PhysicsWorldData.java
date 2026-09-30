@@ -83,21 +83,15 @@ public class PhysicsWorldData extends SavedData {//Only for the server
         }
 
         if (nbt.contains("changedSections", Tag.TAG_LONG_ARRAY)) {
-            data.changedSections.addAll(LongArrayList.wrap(
-                    nbt.getLongArray("changedSections")
-            ));
+            data.changedSections.addAll(LongArrayList.wrap(nbt.getLongArray("changedSections")));
         }
 
         if (nbt.contains("dirty", Tag.TAG_LONG_ARRAY)) {
-            data.needTicking.addAll(LongArrayList.wrap(
-                    nbt.getLongArray("dirty")
-            ));
+            data.needTicking.addAll(LongArrayList.wrap(nbt.getLongArray("dirty")));
         }
 
         if (nbt.contains("loadedSections", Tag.TAG_LONG_ARRAY)) {
-            data.loadedSections.addAll(LongArrayList.wrap(
-                    nbt.getLongArray("loadedSections")
-            ));
+            data.loadedSections.addAll(LongArrayList.wrap(nbt.getLongArray("loadedSections")));
         }
 
         return data;
@@ -165,6 +159,7 @@ public class PhysicsWorldData extends SavedData {//Only for the server
         nbt.putLongArray("changedSections", changedSections.toLongArray());
         nbt.putLongArray("dirty", needTicking.toLongArray());
         nbt.putLongArray("loadedSections", loadedSections.toLongArray());
+        debugDump("After Save");
         return nbt;
     }
 
@@ -317,7 +312,7 @@ public class PhysicsWorldData extends SavedData {//Only for the server
                 layers.get(type).put(sectionLong, layer);
             }
 
-            loadedSections.add(sectionLong);
+            loadedSections.add(sectionLong);//there can't be duplicate anyway it's a set
 
             // Mark section clean if possible
             if (canBeDirty) {
@@ -546,8 +541,6 @@ public class PhysicsWorldData extends SavedData {//Only for the server
         return dynamicData.get(pos);
     }
 
-
-    //Dirty sections are section that need to be ticked, not sections that need to be rebuilt
     public boolean needTicking(long sectionPos) {
         return needTicking.contains(sectionPos);
     }
@@ -667,5 +660,22 @@ public class PhysicsWorldData extends SavedData {//Only for the server
 
     public void setCachedMatrix(AbstractMatrixPhysicsSolver<?> solver, AbstractMatrixPhysicsSolver.PhysicsMatrix newMatrix) {
         this.cachedMatrices.put(solver, newMatrix);
+    }
+
+    //Debuging
+    public void debugDump(String where) {
+        var map = layers.get(DataLayerType.TEMPERATURE);
+        int zero = 0, nan = 0, total = 0;
+        for (AbstractDataLayer l : map.values()) {
+            TemperatureDataLayer t = (TemperatureDataLayer) l;
+            for (short i = 0; i < 4096; i++) {
+                float v = t.getDirect(i);
+                total++;
+                if (v == 0f) zero++; else if (Float.isNaN(v)) nan++;
+            }
+        }
+        if(!map.isEmpty() && CROWNS.DEBUG)
+            CROWNS.LOGGER.info("[{}] thread={} sections={} zero={} nan={} of {}",
+                where, Thread.currentThread().getName(), map.size(), zero, nan, total);
     }
 }

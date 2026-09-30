@@ -1,12 +1,10 @@
 package com.rae.crowns.content.event;
 
 import com.rae.crowns.content.fields.util.PhysicThread;
-import com.rae.crowns.content.hazards.HazardEntry;
 import com.rae.crowns.content.hazards.HazardSystem;
-import com.rae.crowns.content.nuclear.IAmFissileMaterial;
+import com.rae.crowns.content.nuclear.IHaveNeutronImpact;
 import com.rae.crowns.content.sound.CrownsSoundScapes;
 import com.rae.crowns.content.thermodynamics.turbine.SteamFlowManager;
-import com.rae.crowns.init.misc.BlockInit;
 import com.rae.crowns.init.misc.TagsInit;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -22,7 +20,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import org.lwjgl.system.NonnullDefault;
 
@@ -65,7 +62,7 @@ public class ClientEvents {
             CompoundTag tag         = data.copyTag();
             CompoundTag composition = tag.getCompound("composition");
             components.add(Component.literal("composition").setStyle(Style.EMPTY.withColor(ChatFormatting.GOLD)));
-            for (ResourceLocation resourceLocation : IAmFissileMaterial.fissileCrossSection.keySet()) {
+            for (ResourceLocation resourceLocation : IHaveNeutronImpact.fissileCrossSection.keySet()) {
                 if (composition.contains(resourceLocation.toString())) {
                     float concentration = composition.getFloat(resourceLocation.toString());
                     components.add(

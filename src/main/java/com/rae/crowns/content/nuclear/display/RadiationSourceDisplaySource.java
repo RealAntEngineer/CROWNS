@@ -1,7 +1,7 @@
 package com.rae.crowns.content.nuclear.display;
 
 import com.rae.crowns.CROWNSLang;
-import com.rae.crowns.content.nuclear.IAmFissileMaterial;
+import com.rae.crowns.content.nuclear.IHaveNeutronImpact;
 import com.rae.crowns.content.nuclear.IAmRadioactiveSource;
 import com.rae.formicapi.FormicApiLang;
 import com.simibubi.create.api.behaviour.display.DisplaySource;
@@ -57,8 +57,8 @@ public class RadiationSourceDisplaySource extends DisplaySource {
             return Stream.empty();
 
         List<MutableComponent> values = new ArrayList<>();
-        values.add(FormicApiLang.formatRadiationFlux(radioactiveSource.getRadioactiveActivity() * 20).component());//the radiation flux is in /ticks and we are displaying per sec
-        if (sourceBE instanceof IAmFissileMaterial fissileMaterial) {
+        values.add(FormicApiLang.formatRadiationFlux(radioactiveSource.getFastNeutronOutput() * 20).component());//the radiation flux is in /ticks and we are displaying per sec
+        if (sourceBE instanceof IHaveNeutronImpact fissileMaterial) {
             values.add(CROWNSLang.translate("display_source.radiation_source.k_eff").text(String.valueOf(fissileMaterial.getEffectiveK())).component());
         }
 

@@ -113,6 +113,31 @@ public class CreativeModeTabsInit {
                         itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
                         itemStacks.add(itemStack);
                     }
+
+                    //TODO make a block for it. maybe control the source with a rotation position (the door thingy ?)
+                    {
+                        // Neutron source
+                        ItemStack itemStack = item.getDefaultInstance();
+                        CustomData  data      = itemStack.get(DataComponents.CUSTOM_DATA);
+                        CompoundTag tag;
+                        if (data != null) {
+                            tag = data.copyTag();
+                        } else {
+                            tag = new CompoundTag();
+                        }
+
+                        double am241mol = getMol(0.004, 3_000_000, 241);//12 kg. it's already a lot.
+                        double be9Mol = getMol(0.001, 3_000_000, 9);
+
+                        CompoundTag compositionNBT = new CompoundTag();
+                        compositionNBT.putFloat(String.valueOf(NucleusInit.Am241Be.getId()), (float) am241mol);
+                        compositionNBT.putFloat(String.valueOf(NucleusInit.Be9.getId()), (float) be9Mol);
+
+                        tag.put("composition", compositionNBT);
+                        itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+                        itemStacks.add(itemStack);
+                    } // Scoping hacks my beloved
+
                     return itemStacks;
                 }
         );
@@ -129,6 +154,13 @@ public class CreativeModeTabsInit {
             return Collections.singleton(new ItemStack(item));
         };
     }
+
+    //TODO replace by Nucleus::massToMol
+    private static double getMol(double percent, double mass, double amu) {
+        double grams = mass * percent;
+        return grams / amu;
+    }
+
 
     public static void register(IEventBus modEventBus) {
         TAB_REGISTER.register(modEventBus);

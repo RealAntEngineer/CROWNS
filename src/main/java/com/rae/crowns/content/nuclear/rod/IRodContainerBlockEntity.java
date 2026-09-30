@@ -1,18 +1,22 @@
 package com.rae.crowns.content.nuclear.rod;
 
+import com.rae.crowns.content.nuclear.IHaveNeutronImpact;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import net.createmod.catnip.data.Couple;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.FluidState;
+import org.antlr.v4.runtime.atn.BlockEndState;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Interfaces for block able to hold a rod through them, the block entity will be responsible for storing what the rod is,
  * and it's position.
  */
-public interface IRodContainerBlockEntity {
+public interface IRodContainerBlockEntity extends IHaveNeutronImpact {
 
     /**
      * Resolves at most one hand-off to the neighboring container when this rod's
@@ -137,5 +141,75 @@ public interface IRodContainerBlockEntity {
 
     record InsertionResult(boolean removeBlock, float offset) {
 
+    }
+
+    /**
+     * Called when a ray meets this container's own cell (no position known).
+     */
+    @Override
+    default Couple<Float> absorbNeutrons(Couple<Float> radiationFlux) {
+        if (this instanceof BlockEntity be) {
+            return absorbNeutrons(radiationFlux, be.getBlockPos());
+        }
+        throw new UnsupportedOperationException("this methode isn't implemented for non BE class");
+    }
+
+    /**
+     * A rod occupies its own cell and overhangs by |offset| into the neighbour on the side its offset points to.
+     * The flux only interacts if the ray cell is one of those two cells, otherwise it goes through untouched.
+     *
+     * @param radiationFlux the incoming flux (fast, thermal)
+     * @param rayPos        the cell of the ray where this container was registered
+     */
+    @Override
+    default Couple<Float> absorbNeutrons(Couple<Float> radiationFlux, BlockPos rayPos) {
+        RodBlock rod = getRodContained();
+        if (rod == null) return radiationFlux;
+
+        if (this instanceof BlockEntity be) {
+            BlockPos self = be.getBlockPos();
+            float    moderation;
+            float    absorption;
+
+            if (rayPos.equals(self)) {
+                moderation = getModeration();
+                absorption = getAbsorption();
+            } else {
+                float offset = getOffset();
+                if (offset == 0f) return radiationFlux;
+
+                Direction overhangDir = Direction.get(
+                        offset > 0 ? Direction.AxisDirection.POSITIVE : Direction.AxisDirection.NEGATIVE,
+                        getAxis());
+                if (!rayPos.equals(self.relative(overhangDir))) {
+                    return radiationFlux; // rod doesn't reach this cell (it points the other way)
+                }
+
+                float occupiedInserted = Math.abs(offset);
+                moderation = occupiedInserted * rod.getMaterialModeration();
+                absorption = occupiedInserted * rod.getMaterialAbsorption();
+            }
+
+            float fast    = radiationFlux.getFirst();
+            float thermal = radiationFlux.getSecond();
+
+            if (moderation > 0f) {
+                float slowed = fast * moderation;
+                fast -= slowed;
+                thermal += slowed;
+            }
+            if (absorption > 0f) {
+                fast -= fast * absorption;
+                thermal -= thermal * absorption;
+            }
+            return Couple.create(fast, thermal);
+        }
+        throw new UnsupportedOperationException("this methode isn't implemented for non BE class");
+    }
+
+    /** A rod isn't fissile. */
+    @Override
+    default float getEffectiveK() {
+        return 0f;
     }
 }

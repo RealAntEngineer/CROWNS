@@ -3,7 +3,7 @@ package com.rae.crowns.content.fields.util;
 import com.rae.formicapi.foundation.math.operators.backend.cpu.CpuDoubleVector;
 import com.rae.formicapi.foundation.math.operators.linear.HashSparseMatrix;
 import com.rae.formicapi.foundation.math.operators.linear.PaddedCSRMatrix;
-import com.rae.formicapi.foundation.math.operators.vectors.DoubleVector;
+import com.rae.formicapi.foundation.math.operators.vectors.RealVector;
 import com.rae.formicapi.foundation.math.operators.vectors.WorkingBuffer;
 import com.rae.formicapi.foundation.math.solvers.ConjugateGradient;
 import com.rae.formicapi.foundation.math.solvers.LeastSquare;
@@ -132,15 +132,24 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
 
         extractFieldValues(physicsMatrix, data);
         double[] solution = physicsMatrix.getInitX();
+        CpuDoubleVector rhsVector =  new CpuDoubleVector(buildRhs(physicsMatrix));
+
+        //TODO directly hold the correct classes instead of arrays.
+
+        CpuDoubleVector solVector = new CpuDoubleVector(solution);
+        solVector.resize(physicsMatrix.size());
+        rhsVector.resize(physicsMatrix.size());
 
         ConjugateGradient.solve(
                 physicsMatrix.assemblyMatrix(),
-                new CpuDoubleVector(solution),          // warm start from previous tick, solution written in-place
-                new CpuDoubleVector(buildRhs(physicsMatrix)),
+                solVector,          // warm start from previous tick, solution written in-place
+                rhsVector,
                 getSolverMaxIterations(),
-                getSolverTolerance() * physicsMatrix.size(),
+                getSolverTolerance() * Math.sqrt(physicsMatrix.size()),
                 physicsMatrix.nBuffer
         );
+
+        solution = solVector.array();//attention it's the full buffer,
         /*LeastSquare2.solve(
                 physicsMatrix.assemblyMatrix(),
                 buildRhs(physicsMatrix),
@@ -579,8 +588,8 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
         //double[] cgAtb;
         //double[] cgAp;
         //double[] cgTemp;
-        WorkingBuffer<DoubleVector> nBuffer;
-        WorkingBuffer<DoubleVector> mBuffer;
+        WorkingBuffer<RealVector> nBuffer;
+        WorkingBuffer<RealVector> mBuffer;
         private PaddedCSRMatrix assemblyMatrix;
         private double[]        sourceVector;
         private int             size;
