@@ -1,8 +1,9 @@
 package com.rae.crowns.content.fields.util;
 
-import com.rae.formicapi.foundation.math.operators.backend.cpu.CpuDoubleVector;
-import com.rae.formicapi.foundation.math.operators.linear.HashSparseMatrix;
-import com.rae.formicapi.foundation.math.operators.linear.PaddedCSRMatrix;
+import com.rae.formicapi.foundation.math.operators.backend.BackendCreator;
+import com.rae.formicapi.foundation.math.operators.backend.BackendExecutor;
+import com.rae.formicapi.foundation.math.operators.backend.BackendType;
+import com.rae.formicapi.foundation.math.operators.linear.MutableMatrix;
 import com.rae.formicapi.foundation.math.operators.vectors.RealVector;
 import com.rae.formicapi.foundation.math.operators.vectors.WorkingBuffer;
 import com.rae.formicapi.foundation.math.solvers.ConjugateGradient;
@@ -14,7 +15,7 @@ import org.lwjgl.system.NonnullDefault;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.Arrays;
+
 import java.util.Collection;
 import java.util.List;
 
@@ -87,7 +88,7 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
     /**
      * Allocate a new, empty physics matrix of the concrete type.
      */
-    protected abstract M createMatrix(LongSet sections, Long2IntMap sectionToIndex, int totalSize);
+    protected abstract M createMatrix(LongSet sections, Long2IntMap sectionToIndex, int totalSize, boolean isDouble, BackendType type, @Nullable BackendExecutor executor);
 
     /**
      * Store the matrix in world data.
@@ -123,33 +124,26 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
     /**
      * Main entry point. Builds/updates the matrix, solves, writes back.
      */
-    public void tick(LongSet tickingSections, PhysicsWorldData data) {
+    public void tick(LongSet tickingSections, PhysicsWorldData data, boolean isDouble, BackendType type, @Nullable BackendExecutor executor) {
         //data.resetTicked();
 
-        M physicsMatrix = getOrBuildMatrix(tickingSections, data);
+        M physicsMatrix = getOrBuildMatrix(tickingSections, data,isDouble, type, executor);
         if (physicsMatrix.size() == 0) return;
         updateDynamicData(data);
 
         extractFieldValues(physicsMatrix, data);
-        double[] solution = physicsMatrix.getInitX();
-        CpuDoubleVector rhsVector =  new CpuDoubleVector(buildRhs(physicsMatrix));
-
-        //TODO directly hold the correct classes instead of arrays.
-
-        CpuDoubleVector solVector = new CpuDoubleVector(solution);
-        solVector.resize(physicsMatrix.size());
-        rhsVector.resize(physicsMatrix.size());
+        RealVector solution = physicsMatrix.getInitX();
+        RealVector rhsVector = buildRhs(physicsMatrix);
 
         ConjugateGradient.solve(
                 physicsMatrix.assemblyMatrix(),
-                solVector,          // warm start from previous tick, solution written in-place
+                solution,          // warm start from previous tick, solution written in-place
                 rhsVector,
                 getSolverMaxIterations(),
                 getSolverTolerance() * Math.sqrt(physicsMatrix.size()),
                 physicsMatrix.nBuffer
         );
 
-        solution = solVector.array();//attention it's the full buffer,
         /*LeastSquare2.solve(
                 physicsMatrix.assemblyMatrix(),
                 buildRhs(physicsMatrix),
@@ -173,15 +167,15 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
      * Default: just return {@code matrix.sourceVector()} directly.
      * Override (e.g. in a diffusion solver) to combine source + current field.
      */
-    protected double[] buildRhs(M matrix) {
+    protected RealVector buildRhs(M matrix) {
         return matrix.sourceVector();
     }
 
-    protected M getOrBuildMatrix(LongSet tickingSections, PhysicsWorldData data) {
+    protected M getOrBuildMatrix(LongSet tickingSections, PhysicsWorldData data, boolean isDouble, BackendType type, @Nullable BackendExecutor executor) {
         M cached = getCachedMatrix(data);
 
         if (cached == null) {
-            M built = buildUnifiedMatrix(tickingSections, data);
+            M built = buildUnifiedMatrix(tickingSections, data, isDouble, type, executor);
             setCachedMatrix(data, built);
             return built;
         }
@@ -217,7 +211,7 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
     /**
      * Build a brand-new matrix covering all {@code tickingSections}.
      */
-    protected M buildUnifiedMatrix(LongSet tickingSections, PhysicsWorldData data) {
+    protected M buildUnifiedMatrix(LongSet tickingSections, PhysicsWorldData data, boolean isDouble, BackendType type, @Nullable BackendExecutor executor) {
         int totalVoxels = tickingSections.size() * 16 * 16 * 16;
 
         Long2IntMap sectionToIndex = new Long2IntOpenHashMap();
@@ -228,7 +222,7 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
             idx += 16 * 16 * 16;
         }
 
-        M matrix = createMatrix(new LongOpenHashSet(tickingSections), sectionToIndex, totalVoxels);
+        M matrix = createMatrix(new LongOpenHashSet(tickingSections), sectionToIndex, totalVoxels, isDouble, type, executor);
 
         for (long section : tickingSections) {
             buildSectionRows(section, matrix, data);
@@ -333,8 +327,7 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
             if (lastSection < 0) continue;
 
             // Copy last section's rows into removed section's slot
-            PaddedCSRMatrix asm = matrix.assemblyMatrix();
-            double[]        src = matrix.sourceVector();
+            MutableMatrix asm = matrix.assemblyMatrix();
             for (int i = 0; i < 4096; i++) {
                 double[] rowValues = asm.getRowValues(lastStart + i);
                 int[]    rowCols   = asm.getRowCols(lastStart + i);
@@ -345,8 +338,10 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
                     }
                 }
                 asm.setRow(removedStart + i, rowValues, rowCols, rowValues.length);
-                src[removedStart + i] = src[lastStart + i];
+                //src[removedStart + i] = src[lastStart + i];
             }
+            RealVector        src = matrix.sourceVector();
+            src.internalCopy( lastStart, removedStart,4096);
             matrix.copyFieldArrays(lastStart, removedStart, 4096); // T_current, T_next, cgRhs etc.
 
             // Update neighbors of the moved section — their off-diagonal column indices
@@ -410,8 +405,8 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
         if (sectionStartIdx < 0) return;
 
         NeighborCache   neighbors = new NeighborCache(packedSection, data, matrix.sectionToIndex());
-        PaddedCSRMatrix asm       = matrix.assemblyMatrix();
-        double[]        src       = matrix.sourceVector();
+        MutableMatrix asm       = matrix.assemblyMatrix();
+        RealVector       src       = matrix.sourceVector();
 
         for (short z = 0; z < 16; z++) {
             for (short y = 0; y < 16; y++) {
@@ -421,7 +416,7 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
                     // Clear old entries for this row before rebuilding
                     //Map<Integer, Double> row = asm.getRow(globalIdx);
                     //if (row != null) row.clear();
-                    src[globalIdx] = 0.0;
+                    src.set(0.0, globalIdx);//TODO find a better way, for gpu this is bad
 
                     buildVoxelRow(
                             x, y, z, globalIdx,
@@ -466,8 +461,8 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
             }
         }
 
-        PaddedCSRMatrix asm = matrix.assemblyMatrix();
-        double[]        src = matrix.sourceVector();
+        MutableMatrix asm = matrix.assemblyMatrix();
+        RealVector        src = matrix.sourceVector();
 
         for (Long2ObjectMap.Entry<List<BlockPos>> entry : bySection.long2ObjectEntrySet()) {
             long packedSection = entry.getLongKey();
@@ -490,7 +485,7 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
                 // clear previous row if necessary
                 // asm.clearRow(globalIdx);
 
-                src[globalIdx] = 0.0;
+                src.set(0.0, globalIdx);
 
                 buildVoxelRow(
                         x, y, z,
@@ -546,8 +541,8 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
             int sectionStartIdx,
             PhysicsWorldData data,
             NeighborCache neighbors,
-            PaddedCSRMatrix assemblyMatrix,
-            double[] sourceVector
+            MutableMatrix assemblyMatrix,
+            RealVector sourceVector
     );
 
     /**
@@ -564,7 +559,7 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
         private final LongSet     sections;
         private final Long2IntMap sectionToIndex;
         private final int         maxNnzPerRow;
-        public        double[]    cgRhs;
+        public        RealVector    cgRhs;
         /**
          * Solver working arrays — allocated once, reused every tick, grown with the matrix.
          *
@@ -590,27 +585,36 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
         //double[] cgTemp;
         WorkingBuffer<RealVector> nBuffer;
         WorkingBuffer<RealVector> mBuffer;
-        private PaddedCSRMatrix assemblyMatrix;
-        private double[]        sourceVector;
+        private MutableMatrix assemblyMatrix;
+        private RealVector      sourceVector;
         private int             size;
 
 
-        protected PhysicsMatrix(LongSet sections, Long2IntMap sectionToIndex, int size, int maxNnzPerRow) {
+        protected PhysicsMatrix(LongSet sections, Long2IntMap sectionToIndex, int size, int maxNnzPerRow, boolean isDouble, BackendType backendType, @Nullable BackendExecutor executor) {
             this.sections = sections;
             this.sectionToIndex = sectionToIndex;
             this.size = size;
             this.maxNnzPerRow = maxNnzPerRow;
-            this.assemblyMatrix = new PaddedCSRMatrix(size, size, maxNnzPerRow);
-            this.sourceVector = new double[size];
-            this.nBuffer = new WorkingBuffer<>(3, () -> new CpuDoubleVector(size));
-            this.mBuffer = new WorkingBuffer<>(3, () -> new CpuDoubleVector(size));
-            //this.cgR = new double[size];
-            //this.cgP = new double[size];
-            //this.cgAp = new double[size];
-            //this.cgAtb = new double[size];
-            //this.cgTemp = new double[size];
-            this.cgRhs = new double[size];
 
+            //TODO call the configs and store executor somewhere ?, maybe in the thread ?
+            this.setWithBackend(isDouble, backendType, executor);
+
+        }
+
+        /**
+         *
+         * @param type the backend type
+         * @param executor an optional gpu or cpu executor
+         */
+        public void setWithBackend(boolean isDouble, BackendType type,  @Nullable BackendExecutor executor) {
+
+            //TODO use BackendCreator.....
+            this.assemblyMatrix = BackendCreator.createMatrix(size, size, maxNnzPerRow, isDouble, type, executor);
+            this.sourceVector   = BackendCreator.createRealVector(size, isDouble, type, executor);
+            this.cgRhs          = BackendCreator.createRealVector(size, isDouble, type, executor);
+
+            this.nBuffer        = new WorkingBuffer<>(3, () -> BackendCreator.createRealVector(size, isDouble, type, executor));
+            this.mBuffer        = new WorkingBuffer<>(3, () -> BackendCreator.createRealVector(size, isDouble, type, executor));
         }
 
         public LongSet sections() {
@@ -621,11 +625,11 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
             return sectionToIndex;
         }
 
-        public PaddedCSRMatrix assemblyMatrix() {
+        public MutableMatrix assemblyMatrix() {
             return assemblyMatrix;
         }
 
-        public double[] sourceVector() {
+        public RealVector sourceVector() {
             return sourceVector;
         }
 
@@ -639,19 +643,20 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
          */
         final void resize(int voxelChanged) {
             int newSize = this.size + voxelChanged;
-            assemblyMatrix.resize(newSize);
+            assemblyMatrix.resize(newSize, newSize);
             nBuffer.resize(newSize);
             mBuffer.resize(newSize);
-
-            if (newSize > sourceVector.length) {
-                this.sourceVector = Arrays.copyOf(sourceVector, newSize);
-                this.cgRhs = Arrays.copyOf(cgRhs, newSize);
+            sourceVector.resize(newSize);
+            cgRhs.resize(newSize);
+            //if (newSize > sourceVector.length) {
+            //    this.sourceVector = Arrays.copyOf(sourceVector, newSize);
+            //    this.cgRhs = Arrays.copyOf(cgRhs, newSize);
                 //this.cgR = Arrays.copyOf(cgR, newSize);
                 //this.cgP = Arrays.copyOf(cgP, newSize);
                 //this.cgAp = Arrays.copyOf(cgAp, newSize);
                 //this.cgAtb = Arrays.copyOf(cgAtb, newSize);
                 //this.cgTemp = Arrays.copyOf(cgTemp, newSize);
-            }
+            //}
             this.size = newSize;
             onResize(newSize);
         }
@@ -671,9 +676,9 @@ public abstract class AbstractMatrixPhysicsSolver<M extends AbstractMatrixPhysic
          *
          * @param solution the solution vector returned by the linear solver
          */
-        public abstract void setSolution(double[] solution);
+        public abstract void setSolution(RealVector solution);
 
-        public abstract double[] getInitX();
+        public abstract RealVector getInitX();
     }
 
     //TODO would be best to have this as a mutable class, that way there is less impact on the garbage collector

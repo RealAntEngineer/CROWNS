@@ -658,7 +658,7 @@ public class PhysicsWorldData extends SavedData {//Only for the server
         return (T) cachedMatrices.get(solver);
     }
 
-    public void setCachedMatrix(AbstractMatrixPhysicsSolver<?> solver, AbstractMatrixPhysicsSolver.PhysicsMatrix newMatrix) {
+    public void setCachedMatrix(AbstractMatrixPhysicsSolver<?> solver, @Nullable AbstractMatrixPhysicsSolver.PhysicsMatrix newMatrix) {
         this.cachedMatrices.put(solver, newMatrix);
     }
 
@@ -677,5 +677,9 @@ public class PhysicsWorldData extends SavedData {//Only for the server
         if(!map.isEmpty() && CROWNS.DEBUG)
             CROWNS.LOGGER.info("[{}] thread={} sections={} zero={} nan={} of {}",
                 where, Thread.currentThread().getName(), map.size(), zero, nan, total);
+    }
+
+    public void clearMatrix() {
+        cachedMatrices.clear();
     }
 }

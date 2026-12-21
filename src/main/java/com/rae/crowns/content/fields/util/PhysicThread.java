@@ -1,12 +1,19 @@
 package com.rae.crowns.content.fields.util;
 
+import com.rae.crowns.config.CROWNSBackend;
+import com.rae.crowns.config.CROWNSCfgClient;
 import com.rae.crowns.config.CROWNSConfigs;
 import com.rae.crowns.content.fields.temperature.OldTemperatureTicker;
 import com.rae.crowns.content.fields.temperature.TemperatureSolver;
+import com.rae.formicapi.foundation.math.operators.backend.BackendCreator;
+import com.rae.formicapi.foundation.math.operators.backend.BackendExecutor;
+import com.rae.formicapi.foundation.math.operators.backend.BackendType;
+import com.rae.formicapi.foundation.math.operators.backend.cpu.CpuExecutor;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.server.level.ServerLevel;
 
+import javax.annotation.Nullable;
 import java.util.Arrays;
 
 public class PhysicThread extends Thread {
@@ -16,13 +23,19 @@ public class PhysicThread extends Thread {
      * Adjust if your TPS is much higher.
      */
     public final Stats stats = new Stats(4_000);
-    private final    TemperatureSolver tempSolver = new TemperatureSolver();
-    private final   OldTemperatureTicker legacySolver = new OldTemperatureTicker();
+    private final     TemperatureSolver tempSolver = new TemperatureSolver();
+    private @Nullable BackendExecutor      executor = null;
+    private           BackendType          type         = BackendType.CPU_SERIAL;
+    private final     OldTemperatureTicker legacySolver = new OldTemperatureTicker();
+    private boolean isDouble = false;
+
     private final    long              intervalNs;
     private volatile boolean           running    = true;
     private          int               tickCounter;
 
     private volatile boolean paused        = false;
+    private static volatile boolean reloadNextTick = true;
+
     private volatile boolean resetTickClock = false;
     private final    Object  pauseLock      = new Object();
 
@@ -30,6 +43,10 @@ public class PhysicThread extends Thread {
         this.intervalNs = (long) (1_000_000_000D / ticksPerSecond);
         setName("Physics-Thread");
         setDaemon(true);
+    }
+
+    public static void onConfigReload() {
+        reloadNextTick = true;
     }
 
     public void pause() {
@@ -118,8 +135,26 @@ public class PhysicThread extends Thread {
     }
 
     public void tick(ServerLevel serverLevel) {
+
         PhysicsWorldData data = PhysicsSaveManager.get(serverLevel);
         if (data == null) return;
+
+        if (reloadNextTick) {
+
+            BackendType newType = CROWNSConfigs.SERVER.backend.backendType.get();
+            int newNOT = CROWNSConfigs.SERVER.backend.threadNbr.get();
+
+            if ((executor != null && executor instanceof CpuExecutor cpuE && cpuE.getThreadCount() != newNOT) || newType != type) {
+                type = newType;
+
+                executor = BackendCreator.createExecutor(newType, String.valueOf(newNOT));
+
+                data.setCachedMatrix(tempSolver, null);
+            }
+
+            isDouble = CROWNSConfigs.SERVER.backend.isDouble.get();
+        }
+
         data.debugDump("Start of tick");
 
         data.setCurrentTime((int) serverLevel.getGameTime());
@@ -150,7 +185,7 @@ public class PhysicThread extends Thread {
         if (CROWNSConfigs.SERVER.thermal.legacyExplicitSolver.get()) {
             legacySolver.cleanerTick(toTick, data);
         } else {
-            tempSolver.tick(toTick, data);
+            tempSolver.tick(toTick, data, isDouble, type, executor);
         }
         //RANSTicker.tick(toTick, data);
 

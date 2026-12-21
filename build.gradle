@@ -34,6 +34,7 @@ neoForge {
     runs {
         client {
             client()
+            programArgument ''
 
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
@@ -72,7 +73,9 @@ neoForge {
             // "REGISTRYDUMP": For getting the contents of all registries.
             systemProperty 'forge.logging.markers', 'REGISTRIES'
 
-            // Recommended logging level for the console
+            jvmArguments.add('--add-modules=jdk.incubator.vector')
+
+                    // Recommended logging level for the console
             // You can set various levels here.
             // Please read: https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels
             logLevel = org.slf4j.event.Level.INFO
@@ -161,8 +164,8 @@ dependencies {
     compileOnly("mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}")
     runtimeOnly("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}")
 
-    implementation("com.rae.formicapi:FormicAPI:${minecraft_version}-${formicapi_version}")//local : don't push with this otherwise it will fail
-    //implementation "com.github.RealAntEngineer:FormicAPI:v${minecraft_version}-${formicapi_version}-dev"//jitpack
+    //implementation("com.rae.formicapi:FormicAPI:${minecraft_version}-${formicapi_version}-dev:all")//local : don't push with this otherwise it will fail
+    implementation "com.github.RealAntEngineer:FormicAPI:v${minecraft_version}-${formicapi_version}-dev:all"//jitpack
     implementation ("dev.simulated_team.simulated:simulated-neoforge-${minecraft_version}:${aeronautics_version}") {transitive = false}
 
     implementation("foundry.veil:veil-common-${minecraft_version}:${veil_version}") {

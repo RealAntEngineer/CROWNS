@@ -5,7 +5,12 @@ import com.rae.crowns.content.fields.util.AbstractDataLayer;
 import com.rae.crowns.content.fields.util.AbstractMatrixPhysicsSolver;
 import com.rae.crowns.content.fields.util.DataLayerType;
 import com.rae.crowns.content.fields.util.PhysicsWorldData;
-import com.rae.formicapi.foundation.math.operators.linear.PaddedCSRMatrix;
+import com.rae.formicapi.foundation.math.operators.backend.BackendCreator;
+import com.rae.formicapi.foundation.math.operators.backend.BackendExecutor;
+import com.rae.formicapi.foundation.math.operators.backend.BackendType;
+import com.rae.formicapi.foundation.math.operators.linear.MutableMatrix;
+
+import com.rae.formicapi.foundation.math.operators.vectors.RealVector;
 import it.unimi.dsi.fastutil.longs.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -64,8 +69,8 @@ public final class TemperatureSolver extends AbstractMatrixPhysicsSolver<Tempera
     // -------------------------------------------------------------------------
 
     @Override
-    protected ThermalMatrix createMatrix(LongSet sections, Long2IntMap sectionToIndex, int totalSize) {
-        return new ThermalMatrix(sections, sectionToIndex, totalSize);
+    protected ThermalMatrix createMatrix(LongSet sections, Long2IntMap sectionToIndex, int totalSize, boolean isDouble, BackendType type, @Nullable BackendExecutor executor) {
+        return new ThermalMatrix(sections, sectionToIndex, totalSize, isDouble, type, executor);
     }
 
     @Override
@@ -98,7 +103,7 @@ public final class TemperatureSolver extends AbstractMatrixPhysicsSolver<Tempera
 
             for (short localIdx = 0; localIdx < 4096; localIdx++) {
 
-                matrix.T_current[start + localIdx] = layer.getDirect(localIdx);
+                matrix.T_current.set(layer.getDirect(localIdx), start + localIdx);
                 //matrix.T_next[start + localIdx] = layer.getDirect(localIdx);
 
             }
@@ -127,7 +132,9 @@ public final class TemperatureSolver extends AbstractMatrixPhysicsSolver<Tempera
             for (short localIdx = 0; localIdx < 4096; localIdx++) {
                 int idx = start + localIdx;
 
-                if (Math.abs(matrix.T_next[idx] - matrix.T_current[idx]) > EPSILON) {
+                //TODO optimise this, this is ugly as fuck and poorly optimised
+
+                if (Math.abs(matrix.T_next.get(idx) - matrix.T_current.get(idx)) > EPSILON) {
                     anyChanged = true;
 
                     if (IS_BOUNDARY[localIdx]) {//change this to the array located in OldTemperatureTicker
@@ -144,7 +151,7 @@ public final class TemperatureSolver extends AbstractMatrixPhysicsSolver<Tempera
                     }
                 }
 
-                layer.setDirect(localIdx, (float) matrix.T_next[idx]);
+                layer.setDirect(localIdx, (float) matrix.T_next.get(idx));
             }
 
             if (anyChanged) {
@@ -181,7 +188,7 @@ public final class TemperatureSolver extends AbstractMatrixPhysicsSolver<Tempera
 
             int idx    = start + index3DTo1D(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15);
             //float dT   = (float) - matrix.T_current[idx];
-            source.setTemperature((float) matrix.T_next[idx]);
+            source.setTemperature((float) matrix.T_next.get(idx));
         });
     }
 
@@ -193,11 +200,13 @@ public final class TemperatureSolver extends AbstractMatrixPhysicsSolver<Tempera
      * Combines T_current and the source term into the RHS passed to the solver.
      */
     @Override
-    protected double[] buildRhs(ThermalMatrix matrix) {
-        double[] rhs = matrix.cgRhs;
-        double[] src = matrix.sourceVector();
-        double[] T   = matrix.T_current;
-        for (int i = 0; i < matrix.size(); i++) rhs[i] = T[i] + src[i];
+    protected RealVector buildRhs(ThermalMatrix matrix) {
+        RealVector rhs = matrix.cgRhs;
+        RealVector src = matrix.sourceVector();
+        RealVector T   = matrix.T_current;
+        rhs.copy(src);
+        rhs.add(T);
+        //for (int i = 0; i < matrix.size(); i++) rhs[i] = T[i] + src[i];
 
         //THIS isn't the right way to do it but hey, it kinda works (boundary conditions is wrong though)
         /*for (long packedSection : matrix.sections()) {
@@ -296,6 +305,7 @@ public final class TemperatureSolver extends AbstractMatrixPhysicsSolver<Tempera
 
     double[] values = new double[7];//reusable values when building the row, expecting only one row at a time.
     int[] cols = new int[7];
+
     @Override
     protected void buildVoxelRow(
             short x, short y, short z,
@@ -304,8 +314,8 @@ public final class TemperatureSolver extends AbstractMatrixPhysicsSolver<Tempera
             int sectionStartIdx,
             PhysicsWorldData data,
             NeighborCache neighbors,
-            PaddedCSRMatrix assemblyMatrix,
-            double[] sourceVector
+            MutableMatrix assemblyMatrix,
+            RealVector sourceVector
     ) {
         ConductionDataLayer  condLayer    = (ConductionDataLayer) neighbors.getLayer(6, CONDUCTION);
         ResilienceDataLayer  resLayer     = (ResilienceDataLayer) neighbors.getLayer(6, RESILIENCE);
@@ -316,7 +326,7 @@ public final class TemperatureSolver extends AbstractMatrixPhysicsSolver<Tempera
             values[0] = 1.0;
             cols[0]   = globalIdx;
             assemblyMatrix.setRow(globalIdx, values, cols, 1);
-            sourceVector[globalIdx] = 0;
+            sourceVector.set(globalIdx, 0);
             return;
         }
         short localIdx = index3DTo1D(x, y, z);
@@ -325,7 +335,7 @@ public final class TemperatureSolver extends AbstractMatrixPhysicsSolver<Tempera
         float defaultTemp = defaultLayer.getDirect(localIdx);
 
         // Resilience source: pulls voxel toward its default temperature
-        sourceVector[globalIdx] = res * beta * defaultTemp;
+        sourceVector.set(res * beta * defaultTemp, globalIdx);
 
         // Diagonal starts at 1 (implicit identity from T_current) and loses beta
         double diag = 1.0 + res * beta;
@@ -363,9 +373,9 @@ public final class TemperatureSolver extends AbstractMatrixPhysicsSolver<Tempera
                 //Boundary: known temperature folds into the RHS
                 TemperatureDataLayer nbTemp = (TemperatureDataLayer) neighbors.getLayer(nidx, TEMPERATURE);
                 if (nbTemp != null) {
-                    sourceVector[globalIdx] += coeff * nbTemp.get(lnx, lny, lnz);
+                    sourceVector.setAdd(coeff * nbTemp.get(lnx, lny, lnz), globalIdx);
                 } else {
-                    sourceVector[globalIdx] += coeff * 300;//300K is default
+                    sourceVector.setAdd(coeff * 300, globalIdx);//300K is default
                 }
                 diag += coeff;
             }
@@ -429,37 +439,51 @@ public final class TemperatureSolver extends AbstractMatrixPhysicsSolver<Tempera
      * {@code T_next} receives the solution and is written back afterward.
      */
     public static class ThermalMatrix extends PhysicsMatrix {
-        double[] T_current;
-        double[] T_next;
+        RealVector T_current;
+        RealVector   T_next;
 
-        public ThermalMatrix(LongSet sections, Long2IntMap sectionToIndex, int size) {
-            super(sections, sectionToIndex, size, 7);
-            T_current = new double[size];
-            T_next    = new double[size];
+        public ThermalMatrix(LongSet sections, Long2IntMap sectionToIndex, int size, boolean isDouble, BackendType backendType, @Nullable BackendExecutor executor) {
+            super(sections, sectionToIndex, size, 7, isDouble, backendType, executor);
+            //T_current = new double[size];
+            //T_next    = new double[size];
         }
 
         @Override
-        public void setSolution(double[] solution) {
-            System.arraycopy(solution, 0, T_next, 0, solution.length);
+        public void setWithBackend(boolean isDouble, BackendType type, @Nullable BackendExecutor executor) {
+            super.setWithBackend(isDouble, type, executor);
+            this.T_current = BackendCreator.createRealVector(size(), isDouble, type, executor);;
+            this.T_next = BackendCreator.createRealVector(size(), isDouble, type, executor);;
+
+
         }
 
         @Override
-        public double[] getInitX() {
+        public void setSolution(RealVector solution) {
+            T_next.copy(solution);
+            //System.arraycopy(solution, 0, T_next, 0, solution.length);
+        }
+
+        @Override
+        public RealVector getInitX() {
             return T_next;
         }
 
         @Override
         protected void copyFieldArrays(int srcStart, int dstStart, int count) {
-            System.arraycopy(T_current, srcStart, T_current, dstStart, count);
-            System.arraycopy(T_next,    srcStart, T_next,    dstStart, count);
+            T_current.internalCopy(srcStart, dstStart, count);
+            T_next.internalCopy(srcStart, dstStart, count);
+            //System.arraycopy(T_current, srcStart, T_current, dstStart, count);
+            //System.arraycopy(T_next,    srcStart, T_next,    dstStart, count);
         }
 
         @Override
         protected void onResize(int newSize) {
-            if (newSize > T_current.length) {
-                T_current = Arrays.copyOf(T_current, newSize);
-                T_next = Arrays.copyOf(T_next, newSize);
-            }
+            T_current.resize(newSize);
+            T_next.resize(newSize);
+            //if (newSize > T_current.length) {
+            //    T_current = Arrays.copyOf(T_current, newSize);
+            //    T_next = Arrays.copyOf(T_next, newSize);
+            //}
         }
     }
 }

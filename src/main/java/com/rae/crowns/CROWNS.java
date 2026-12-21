@@ -9,7 +9,7 @@ import com.rae.crowns.init.data.DataComponentsInit;
 import com.rae.crowns.init.data.EntityDataSerializersInit;
 import com.rae.crowns.init.data.PacketInit;
 import com.rae.crowns.init.misc.*;
-import com.rae.formicapi.content.data.managers.FloatMapDataLoader;
+import com.rae.formicapi.content.data.managers.FloatMapDataJsonLoader;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -37,13 +37,13 @@ public class CROWNS {
     public static final CreateRegistrate          REGISTRATE         =
             CreateRegistrate.create(MODID)
                     .defaultCreativeTab((ResourceKey<CreativeModeTab>) null);
-    public static final FloatMapDataLoader<Block> BLOCK_TEMPERATURES = new FloatMapDataLoader<>(MODID, "blocks/temperatures", Registries.BLOCK);
-    public static final FloatMapDataLoader<Block> BLOCK_CONDUCTION   = new FloatMapDataLoader<>(MODID, "blocks/conduction", Registries.BLOCK);
-    public static final FloatMapDataLoader<Block> BLOCK_RESILIENCE   = new FloatMapDataLoader<>(MODID, "blocks/resilience", Registries.BLOCK);
-    public static final FloatMapDataLoader<Fluid> FLUID_TEMPERATURES = new FloatMapDataLoader<>(MODID, "fluids/temperatures", Registries.FLUID);
-    public static final FloatMapDataLoader<Fluid> FLUID_CONDUCTION   = new FloatMapDataLoader<>(MODID, "fluids/conduction", Registries.FLUID);
-    public static final FloatMapDataLoader<Fluid> FLUID_RESILIENCE   = new FloatMapDataLoader<>(MODID, "fluids/resilience", Registries.FLUID);
-    public static final FloatMapDataLoader<Biome> BIOME_TEMPERATURES = new FloatMapDataLoader<>(MODID, "biomes/temperatures", Registries.BIOME);
+    public static final FloatMapDataJsonLoader<Block> BLOCK_TEMPERATURES = new FloatMapDataJsonLoader<>(MODID, "blocks/temperatures", Registries.BLOCK);
+    public static final FloatMapDataJsonLoader<Block> BLOCK_CONDUCTION   = new FloatMapDataJsonLoader<>(MODID, "blocks/conduction", Registries.BLOCK);
+    public static final FloatMapDataJsonLoader<Block> BLOCK_RESILIENCE   = new FloatMapDataJsonLoader<>(MODID, "blocks/resilience", Registries.BLOCK);
+    public static final FloatMapDataJsonLoader<Fluid> FLUID_TEMPERATURES = new FloatMapDataJsonLoader<>(MODID, "fluids/temperatures", Registries.FLUID);
+    public static final FloatMapDataJsonLoader<Fluid> FLUID_CONDUCTION   = new FloatMapDataJsonLoader<>(MODID, "fluids/conduction", Registries.FLUID);
+    public static final FloatMapDataJsonLoader<Fluid> FLUID_RESILIENCE   = new FloatMapDataJsonLoader<>(MODID, "fluids/resilience", Registries.FLUID);
+    public static final FloatMapDataJsonLoader<Biome> BIOME_TEMPERATURES = new FloatMapDataJsonLoader<>(MODID, "biomes/temperatures", Registries.BIOME);
 
     public CROWNS(IEventBus modEventBus, ModContainer modContainer) {
         IEventBus         forgeEventBus     = NeoForge.EVENT_BUS;
