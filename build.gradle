@@ -165,17 +165,12 @@ dependencies {
     runtimeOnly("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}")
 
     //implementation("com.rae.formicapi:FormicAPI:${minecraft_version}-${formicapi_version}-dev:all")//local : don't push with this otherwise it will fail
-    implementation "com.github.RealAntEngineer:FormicAPI:v${minecraft_version}-${formicapi_version}-dev:all"//jitpack
-    implementation ("dev.simulated_team.simulated:simulated-neoforge-${minecraft_version}:${aeronautics_version}") {transitive = false}
+    implementation("com.github.RealAntEngineer:FormicAPI:v${minecraft_version}-${formicapi_version}-dev:all"){transitive = false}//jitpack
+    implementation("dev.simulated_team.simulated:simulated-neoforge-${minecraft_version}:${aeronautics_version}"){transitive = false}
 
-    implementation("foundry.veil:veil-common-${minecraft_version}:${veil_version}") {
-        exclude group: "maven.modrinth"
-        exclude group: "com.tterrag.registrate"
-    }
+    implementation("foundry.veil:veil-common-${minecraft_version}:${veil_version}") {transitive = false}
 
-    implementation ("dev.ryanhcode.sable:sable-neoforge-${minecraft_version}:${sable_version}") {
-        exclude group: "foundry.veil"
-    }
+    implementation("dev.ryanhcode.sable:sable-neoforge-${minecraft_version}:${sable_version}") {transitive = false}
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

@@ -1,7 +1,6 @@
 package com.rae.crowns.content.fields.util;
 
-import com.rae.crowns.config.CROWNSBackend;
-import com.rae.crowns.config.CROWNSCfgClient;
+import com.rae.crowns.CROWNS;
 import com.rae.crowns.config.CROWNSConfigs;
 import com.rae.crowns.content.fields.temperature.OldTemperatureTicker;
 import com.rae.crowns.content.fields.temperature.TemperatureSolver;
@@ -142,17 +141,21 @@ public class PhysicThread extends Thread {
         if (reloadNextTick) {
 
             BackendType newType = CROWNSConfigs.SERVER.backend.backendType.get();
-            int newNOT = CROWNSConfigs.SERVER.backend.threadNbr.get();
+            if (newType.isAvailable()) {
+                int newNOT = CROWNSConfigs.SERVER.backend.threadNbr.get();
 
-            if ((executor != null && executor instanceof CpuExecutor cpuE && cpuE.getThreadCount() != newNOT) || newType != type) {
-                type = newType;
+                if ((executor != null && executor instanceof CpuExecutor cpuE && cpuE.getThreadCount() != newNOT) || newType != type) {
+                    type = newType;
 
-                executor = BackendCreator.createExecutor(newType, String.valueOf(newNOT));
+                    executor = BackendCreator.createExecutor(newType, String.valueOf(newNOT));
 
-                data.setCachedMatrix(tempSolver, null);
+                    data.setCachedMatrix(tempSolver, null);
+                }
+
+                isDouble = CROWNSConfigs.SERVER.backend.isDouble.get();
+            } else {
+                CROWNS.LOGGER.warn("Backend unavailable {} keeping {}", newType, type.toString());
             }
-
-            isDouble = CROWNSConfigs.SERVER.backend.isDouble.get();
         }
 
         data.debugDump("Start of tick");
