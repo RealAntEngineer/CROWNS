@@ -157,8 +157,15 @@ public class SteamInputBlockEntity extends SmartBlockEntity implements IHaveGogg
     @Override
     protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
         CompoundTag fluidTag = (CompoundTag) compound.get("water_tank");
-        if (fluidTag != null && fluidTag.contains("Fluid"))
-            WATER_TANK.readFromNBT(registries,  fluidTag);
+        try {
+            if (fluidTag != null && fluidTag.contains("Fluid")) {
+                WATER_TANK.readFromNBT(registries, fluidTag);
+            }
+        } catch (Exception e) {
+            System.out.println(compound);
+            System.out.println(clientPacket);
+            throw new RuntimeException(e);
+        }
         
         flow = compound.getFloat("flow");
         super.read(compound, registries, clientPacket);
@@ -178,6 +185,8 @@ public class SteamInputBlockEntity extends SmartBlockEntity implements IHaveGogg
     public SpecificRealGasState getState() {
         return WATER_TANK.getState();
     }
+
+
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {

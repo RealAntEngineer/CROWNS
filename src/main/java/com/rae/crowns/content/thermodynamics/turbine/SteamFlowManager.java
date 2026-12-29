@@ -28,7 +28,6 @@ public class SteamFlowManager {
             storage.steamCurrents.computeIfAbsent(level.dimension().location(), d -> new ArrayList<>()).add(steamCurrent);
             storage.setDirty();
         }
-
     }
 
     public static void tick(@NotNull Level world) {

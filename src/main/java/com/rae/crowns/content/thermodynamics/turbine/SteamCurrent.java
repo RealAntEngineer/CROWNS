@@ -245,7 +245,22 @@ public class SteamCurrent {
      */
     public void tick(Level level) {
         if (!level.isClientSide) {
-            // SERVER SIDE: recompute physics and build spline
+            // SERVER SIDE
+
+            //check if we are valid, if we are already not we do not restore (kill is definitive)
+            if (valid) {
+                BlockEntity be    = level.getChunkAt(injectorPos).getBlockEntity(injectorPos);
+                BlockState  state = level.getChunkAt(injectorPos).getBlockState(injectorPos);
+                if (!(be instanceof SteamInputBlockEntity)) {
+                 valid = false;
+                }
+                if (!state.hasProperty(DirectionalBlock.FACING) || state.getValue(DirectionalBlock.FACING) != direction) {
+                    valid = false;
+                }
+            }
+
+            if (!valid) return;
+
             recomputeStages(level);
 
             if (reloadSpline) {
@@ -396,12 +411,18 @@ public class SteamCurrent {
         BlockEntity be = level.getChunkAt(injectorPos).getBlockEntity(injectorPos);
         if (be instanceof SteamInputBlockEntity) {
             inputFluidState = ((SteamInputBlockEntity) be).getState();
-            valid = true;
+            return inputFluidState;
         } else {
-            valid = false;
+            inputFluidState = DEFAULT_STATE;
+            return inputFluidState;
         }
-        if (inputFluidState == null) inputFluidState = DEFAULT_STATE;
-        return inputFluidState;
+    }
+
+    /**
+     * say that this stream need to be killed next tick
+     */
+    public void invalidate(){
+        valid = false;
     }
 
     public float getFlow(Level level) {
@@ -431,12 +452,11 @@ public class SteamCurrent {
         float distance = explore(level, injectorPos, maxDistance, direction);
 
 
-        if (maxDistance < 0.25f) {
+        if (distance < 0.25f) {
             setBoundingBox(new AABB(0, 0, 0, 0, 0, 0));
         } else {
             float factor = distance - 1;
             Vec3  scale  = Vec3.atLowerCornerOf(direction.getNormal()).scale(factor);
-
 
             if (factor > 0) {
                 setBoundingBox(new AABB(injectorPos.relative(direction)).expandTowards(scale));
@@ -448,46 +468,47 @@ public class SteamCurrent {
         }
     }
 
-    /**
-     * Explore along facing direction and collect valid controller positions for turbine stages.
-     * Returns the distance traveled (number of non-air steps encountered).
+    //still some issues with removing and placing turbine stages
+    //TODO inconsistencies in the type for max : should it be a float or an int
+    /** Explore along facing direction and collect valid controller positions for turbine stages.
+     * Also updates collectorPos (null if no collector is found).
+     * Returns the number of blocks traveled before stopping.
      */
     public float explore(Level world, BlockPos start, float max, Direction facing) {
-        float          distance    = 0f;
-        List<BlockPos> foundStages = new ArrayList<>();
-        boolean foundCollector = false;
+        float         distance    = 0f;
+        Set<BlockPos> foundStages = new LinkedHashSet<>(); // no duplicates, keeps upstream -> downstream order
+        int           reach       = (int) max;
+        // forget any previous collector -> do that at the end : could result in a race condition bwn the filling and this
+        BlockPos newCollectorPos = null;
 
+        // the sides orthogonal to the direction are the ones not on the same axis
         Direction[] sides = Arrays.stream(Direction.values())
                 .filter(d -> d.getAxis() != facing.getAxis())
                 .toArray(Direction[]::new);
 
-        BlockPos lastPos = start;
-
-
-        for (int i = 1; i <= max; i++) {
+        for (int i = 1; i <= reach; i++) {
             BlockPos currentPos = start.relative(facing, i);
             if (!world.isLoaded(currentPos)) break;
             BlockState state = world.getBlockState(currentPos);
-            lastPos = currentPos;
 
-            if (!state.isAir()) {
-                if (state.is(BlockInit.STEAM_COLLECTOR.get()) &&
-                        state.getValue(DirectionalBlock.FACING) == getDirection().getOpposite()) {
-                    collectorPos = currentPos;
-                    foundCollector = true;
+            if (!state.isAir()) { // should be a pass-through check instead
+                // what if it's a staircase ?? or a non full block
+                if (state.is(BlockInit.STEAM_COLLECTOR.get())
+                        && state.getValue(DirectionalBlock.FACING) == facing.getOpposite()) {
+                    newCollectorPos = currentPos;
+                    break;
                 }
 
                 if (state.is(BlockInit.TURBINE_STAGE_STRUCTURE.get())) {
                     BlockPos controller = MBStructureBlock.getMaster(world, currentPos);
-                    if (controller == null) continue;
-                    BlockEntity controllerEntity = world.getChunkAt(controller).getBlockEntity(controller);
-                    BlockState  controllerState  = world.getBlockState(controller);
+                    if (controller != null) {
+                        BlockEntity controllerEntity = world.getChunkAt(controller).getBlockEntity(controller);
+                        BlockState  controllerState  = world.getBlockState(controller);
 
-                    if (controllerEntity instanceof TurbineStageBlockEntity
-                            && controllerState.hasProperty(DirectionalBlock.FACING)
-                            && controllerState.is(BlockInit.TURBINE_STAGE)) {
-                        Direction controllerFacing = world.getBlockState(controller).getValue(DirectionalBlock.FACING);
-                        if (facing.getAxis() == controllerFacing.getAxis()) {
+                        if (controllerEntity instanceof TurbineStageBlockEntity
+                                && controllerState.hasProperty(DirectionalBlock.FACING)
+                                && controllerState.is(BlockInit.TURBINE_STAGE)
+                                && controllerState.getValue(DirectionalBlock.FACING).getAxis() == facing.getAxis()) {
                             foundStages.add(controller);
                         }
                     }
@@ -495,33 +516,32 @@ public class SteamCurrent {
             } else {
                 for (Direction side : sides) {
                     BlockPos sidePos = currentPos.relative(side);
-                    if (!world.isLoaded(sidePos)) break;
+                    if (!world.isLoaded(sidePos)) continue;
 
                     BlockEntity controllerEntity = world.getChunkAt(sidePos).getBlockEntity(sidePos);
-                    if (controllerEntity instanceof TurbineStageBlockEntity) {
-                        Direction controllerFacing = world.getBlockState(sidePos).getValue(DirectionalBlock.FACING);
-                        if (facing.getAxis() == controllerFacing.getAxis()) {
-                            foundStages.add(sidePos);
-                        }
+                    if (controllerEntity instanceof TurbineStageBlockEntity
+                            && world.getBlockState(sidePos).getValue(DirectionalBlock.FACING).getAxis() == facing.getAxis()) {
+                        foundStages.add(sidePos);
                     }
                 }
             }
             distance++;
         }
 
-        // One last check beyond the stage-search range for the collector block
-        BlockPos nextPos = lastPos.relative(facing, 1);
-        if (world.isLoaded(nextPos)) {
-            BlockState nextState = world.getBlockState(nextPos);
-            if (nextState.is(BlockInit.STEAM_COLLECTOR.get()) &&
-                    nextState.getValue(DirectionalBlock.FACING) == getDirection().getOpposite()) {
-                collectorPos = nextPos;
-                foundCollector = true;
+        // The collector may sit just past the stream range (max + 1)
+        if (newCollectorPos == null && Math.abs(distance - reach) < 1e-3) {
+            BlockPos nextPos = start.relative(facing, reach + 1);
+            if (world.isLoaded(nextPos)) {
+                BlockState nextState = world.getBlockState(nextPos);
+                if (nextState.is(BlockInit.STEAM_COLLECTOR.get())
+                        && nextState.getValue(DirectionalBlock.FACING) == facing.getOpposite()) {
+                    newCollectorPos = nextPos;
+                }
             }
         }
-        if (!foundCollector) collectorPos = null;
 
         this.stagesPos = new ArrayList<>(foundStages);
+        this.collectorPos = newCollectorPos;
         return distance;
     }
 

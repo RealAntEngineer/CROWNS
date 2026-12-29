@@ -16,6 +16,10 @@ import static com.rae.formicapi.content.thermal_utilities.SpecificRealGasState.D
 public class StateFluidTank extends SmartFluidTank {
     public StateFluidTank(int capacity, Consumer<FluidStack> updateCallback) {
         super(capacity, updateCallback);
+
+        getState().temperature();//initialize it ? it seems like the codec doesn't like null values.
+        getState().specificEntropy();
+        getState().vaporQuality();
     }
 
     public void heat(float amount) {
